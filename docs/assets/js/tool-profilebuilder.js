@@ -37,7 +37,10 @@ $( document ).ready( function ( )
             } );
         } );
         var whitelist = $.fn.selectpicker.Constructor.DEFAULTS.whiteList;
-        pickers.selectpicker( { whiteList : $.extend( {}, whitelist, { img : whitelist.img.concat( 'loading' ) } ) } );
+        pickers.selectpicker( {
+            lazyVirtualRows : true,
+            whiteList : $.extend( {}, whitelist, { img : whitelist.img.concat( 'loading' ) } ),
+        } );
     }
 
     if ( ! url )

@@ -455,6 +455,16 @@
     return searchSuccess;
   }
 
+  // Keep stable row identities while deferring DOM construction until a row is used.
+  function lazyRows (data, buildRow) {
+    return new Proxy(new Array(data.length).fill(null), {
+      get: function (rows, index) {
+        if (rows[index] === null) rows[index] = buildRow(data[index]);
+        return rows[index];
+      }
+    });
+  }
+
   function toInteger (value) {
     return parseInt(value, 10) || 0;
   }
@@ -914,6 +924,7 @@
     dropdownAlignRight: false,
     windowPadding: 0,
     virtualScroll: 600,
+    lazyVirtualRows: false,
     display: false,
     sanitize: true,
     sanitizeFn: null,
@@ -1595,8 +1606,11 @@
     buildList: function () {
       var that = this,
           selectData = this.selectpicker.main.data,
-          mainElements = [],
-          widestOptionLength = 0;
+          virtualScroll = this.options.virtualScroll,
+          useLazyRows = this.options.lazyVirtualRows && typeof Proxy === 'function' &&
+            (virtualScroll === true || (virtualScroll !== false && selectData.length >= virtualScroll)),
+          widestOptionLength = 0,
+          widestIndex;
 
       if ((that.options.showTick || that.multiple) && !elementTemplates.checkMark.parentNode) {
         elementTemplates.checkMark.className = this.options.iconBase + ' ' + that.options.tickIcon + ' check-mark';
@@ -1604,8 +1618,7 @@
       }
 
       function buildElement (item) {
-        var liElement,
-            combinedLength = 0;
+        var liElement;
 
         switch (item.type) {
           case 'divider':
@@ -1644,30 +1657,21 @@
             break;
         }
 
-        mainElements.push(liElement);
-
-        // count the number of characters in the option - not perfect, but should work in most cases
-        if (item.display) combinedLength += item.display.length;
-        if (item.subtext) combinedLength += item.subtext.length;
-        // if there is an icon, ensure this option's width is checked
-        if (item.icon) combinedLength += 1;
-
-        if (combinedLength > widestOptionLength) {
-          widestOptionLength = combinedLength;
-
-          // guess which option is the widest
-          // use this when calculating menu width
-          // not perfect, but it's fast, and the width will be updating accordingly when scrolling
-          that.selectpicker.view.widestOption = mainElements[mainElements.length - 1];
-        }
+        return liElement;
       }
 
       for (var len = selectData.length, i = 0; i < len; i++) {
-        var item = selectData[i];
-
-        buildElement(item);
+        var item = selectData[i],
+            combinedLength = (item.display || '').length + (item.subtext || '').length + (item.icon ? 1 : 0);
+        if (combinedLength > widestOptionLength) {
+          widestOptionLength = combinedLength;
+          widestIndex = i;
+        }
       }
 
+      var mainElements = useLazyRows ? lazyRows(selectData, buildElement) : selectData.map(buildElement);
+      this.selectpicker.view.widestOption = mainElements[widestIndex];
+      this.selectpicker.main.lazyRows = useLazyRows;
       this.selectpicker.main.elements = this.selectpicker.current.elements = mainElements;
     },
 
@@ -2619,6 +2623,7 @@
         if (searchValue) {
           var i,
               searchMatch = [],
+              useLazyRows = that.selectpicker.main.lazyRows,
               q = searchValue.toUpperCase(),
               cache = {},
               cacheArr = [],
@@ -2657,14 +2662,16 @@
 
             if (li.type !== 'divider' || (li.type === 'divider' && liPrev && liPrev.type !== 'divider' && cacheLen - 1 !== i)) {
               that.selectpicker.search.data.push(li);
-              searchMatch.push(that.selectpicker.main.elements[index]);
+              searchMatch.push(useLazyRows ? index : that.selectpicker.main.elements[index]);
             }
           }
 
           that.activeIndex = undefined;
           that.noScroll = true;
           that.$menuInner.scrollTop(0);
-          that.selectpicker.search.elements = searchMatch;
+          that.selectpicker.search.elements = useLazyRows ? lazyRows(searchMatch, function (index) {
+            return that.selectpicker.main.elements[index];
+          }) : searchMatch;
           that.createView(true);
 
           if (!searchMatch.length) {
