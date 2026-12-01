@@ -5,8 +5,21 @@
     -webkit-filter : invert( var(--filter-invert) ) !important;
 }
 .navbar-sliding #navbar-content { overflow: hidden; }
+.navbar-sliding body > header { background: none !important; }
+.navbar-sliding body > header > .navbar { isolation: isolate; }
+.navbar-slide-background { display: none; }
+.navbar-sliding .navbar-slide-background {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transform-origin: top;
+    background: linear-gradient(to bottom, var(--color-C), var(--color-D), var(--color-C));
+}
 </style>
 
+<span class="navbar-slide-background" aria-hidden="true"></span>
 <a class="navbar-brand" href="/">
     <img class="" src="/docs/assets/images/logos/default.png" alt="Platopedia" style="width:60px" onerror="this.style.display='none';">
     <span class="notranslate">Platopedia</span>
@@ -21,6 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const mobile = matchMedia("(max-width: 991.98px) and (prefers-reduced-motion: no-preference)");
     const root = document.documentElement;
     const menu = document.getElementById("navbar-content");
+    const background = menu.parentElement.querySelector(".navbar-slide-background");
     const toggle = document.querySelector('[data-target="#navbar-content"]');
     const page = document.querySelectorAll("body > .container, body > footer");
 
@@ -38,12 +52,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Set the layout once, then move the visible menu and page together.
         const height = menu.offsetHeight;
+        const closedScale = `scaleY(${1 - height / menu.parentElement.getBoundingClientRect().height})`;
         root.style.setProperty("--navbar-slide-height", `${height}px`);
         root.classList.add("navbar-sliding");
         const raised = `translateY(${-height}px)`;
         const transform = opening ? [raised, "translateY(0)"] : ["translateY(0)", raised];
-        const animations = [...menu.children, ...page].map(element =>
-            element.animate({ transform }, { duration: 240, easing: "ease-out", fill: "both" }));
+        const timing = { duration: 240, easing: "ease-out", fill: "both" };
+        const animations = [...menu.children, ...page].map(element => element.animate({ transform }, timing));
+        const backgroundTransform = opening ? [closedScale, "scaleY(1)"] : ["scaleY(1)", closedScale];
+        animations.push(background.animate({ transform: backgroundTransform }, timing));
 
         function finish() {
             window.removeEventListener("resize", finish);
