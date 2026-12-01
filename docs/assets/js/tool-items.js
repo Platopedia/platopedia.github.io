@@ -6,8 +6,13 @@ $( document ).ready
 (
     function ( )
     {
+        var status = $( '#items-loading' );
         var deferred = $.Deferred( );
-        $.when( deferred ).then( function ( ) { $( '.loaded-b' ).attr( 'style', 'display:block !important' ) } );
+        deferred.done( function ( )
+        {
+            status.remove( );
+            $( '.loaded-b' ).removeClass( 'd-none' );
+        } );
         var table = $( '#tool_items_table_default' );
         var url = table.attr( 'data-catalog' );
         if ( ! url )
@@ -17,10 +22,10 @@ $( document ).ready
             return;
         }
 
-        var status = $( '<p class="text-center mt-3" role="status"></p>' ).insertBefore( table.closest( '.content' ) );
+        var spinner = status.html( );
         function load_catalog ( )
         {
-            status.html( '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">Loading items</span>' );
+            status.html( spinner );
             fetch( url ).then( function ( response )
             {
                 if ( ! response.ok ) throw new Error( 'Items catalog unavailable' );
@@ -29,7 +34,6 @@ $( document ).ready
             {
                 items = catalog.media;
                 Tool_Items( deferred, catalog.rows );
-                status.remove( );
             }, function ( )
             {
                 var retry = $( '<button type="button" class="btn btn-link p-0">Retry</button>' );

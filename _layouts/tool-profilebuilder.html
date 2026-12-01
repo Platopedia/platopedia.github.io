@@ -6,18 +6,6 @@ layout: default
 <link rel="preload" href="{{ page.profile_catalog }}" as="fetch" crossorigin="anonymous">
 {% endif %}
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" integrity="sha512-cyzxRvewl+FOKTtpBzYjW6x6IAYUCZy3sGP40hn+DQkqeluGRCax7qztK2ImL64SA+C7kVWdLI6wvdlStawhyw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-<link rel="stylesheet" href="/docs/assets/css/bootstrapselect.min.css" />
-<link rel="stylesheet" href="/docs/assets/css/util-bootstrapselect.css" />
-<link rel="stylesheet" href="/docs/assets/css/tool-profilebuilder.css" />
-
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js" integrity="sha512-6lplKUSl86rUVprDIjiW8DuOniNX8UDoRATqZSds/7t6zCQZfaCe3e5zcGaQwxa8Kpn5RTM9Fvl3X2lLV4grPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script type="text/javascript" src="/docs/assets/js/bootstrapselect.js?v=20261201.1"></script>
-<script type="text/javascript" src="/docs/assets/js/util-cropper.js?v=20261201.1"></script>
-<script type="text/javascript" src="/docs/assets/js/util-element.js"></script>
-<script type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261201.9"></script>
-
 <ul class="nav nav-pills nav-justified nav-heading">
     <li class="nav-item">
         <a class="nav-link" href="/items">Items</a>
@@ -27,7 +15,7 @@ layout: default
     </li>
 </ul>
 
-<h1 class="position-relative">
+<h1 class="position-relative mb-0">
     <a class="position-absolute" href="#" data-target="#popup-info" data-toggle="modal" style="left:15px">
         <span class="icon">&#xf05a;</span>
     </a>
@@ -37,6 +25,18 @@ layout: default
 <p id="profilebuilder-loading" class="text-center mt-3" role="status">
     <span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">Loading Profile Builder</span>
 </p>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" integrity="sha512-cyzxRvewl+FOKTtpBzYjW6x6IAYUCZy3sGP40hn+DQkqeluGRCax7qztK2ImL64SA+C7kVWdLI6wvdlStawhyw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link rel="stylesheet" href="/docs/assets/css/bootstrapselect.min.css" />
+<link rel="stylesheet" href="/docs/assets/css/util-bootstrapselect.css" />
+<link rel="stylesheet" href="/docs/assets/css/tool-profilebuilder.css" />
+
+<script defer type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
+<script defer type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js" integrity="sha512-6lplKUSl86rUVprDIjiW8DuOniNX8UDoRATqZSds/7t6zCQZfaCe3e5zcGaQwxa8Kpn5RTM9Fvl3X2lLV4grPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script defer type="text/javascript" src="/docs/assets/js/bootstrapselect.js?v=20261201.1"></script>
+<script defer type="text/javascript" src="/docs/assets/js/util-cropper.js?v=20261201.1"></script>
+<script defer type="text/javascript" src="/docs/assets/js/util-element.js"></script>
+<script defer type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261201.9"></script>
 
 <div class="content d-none loaded-b">
     {{ content }}
