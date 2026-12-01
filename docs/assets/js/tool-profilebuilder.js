@@ -36,11 +36,10 @@ $( document ).ready( function ( )
                 ready.resolve( );
             } );
         } );
-        var whitelist = $.fn.selectpicker.Constructor.DEFAULTS.whiteList;
-        pickers.selectpicker( {
-            lazyVirtualRows : true,
-            whiteList : $.extend( {}, whitelist, { img : whitelist.img.concat( 'loading' ) } ),
-        } );
+        // The default sanitizer lets thumbnails load as soon as the virtual rows are rendered.
+        pickers.selectpicker( { lazyVirtualRows : true } );
+        var star_skin = form.find( '[data-picker="starskin"]' );
+        star_skin.siblings( '.dropdown-toggle' ).attr( 'aria-describedby', star_skin.attr( 'aria-labelledby' ) );
     }
 
     if ( ! url )
