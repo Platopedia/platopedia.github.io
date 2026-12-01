@@ -123,6 +123,7 @@ function Util_Datatable ( param )
             'init'             : null,
             'callbackrowclick' : null,
             'callbackinfo'     : null,
+            'scrollonpagechange' : null,
         },
     );
     
@@ -131,6 +132,12 @@ function Util_Datatable ( param )
     that.obj      = null;
     that.objready = 0;
     
+    that.scrollToTable = function ( )
+    {
+        $( 'html, body' ).animate( { scrollTop : that.element.offset( ).top }, 'fast' );
+        that.element.find( 'thead tr th:first-child' ).focus( ).blur( );
+    };
+
     that._datatable = function ( )
     {
         var datatable = that.element.DataTable
@@ -200,9 +207,7 @@ function Util_Datatable ( param )
             'page.dt',
             function ( )
             {
-                var element = $( this );
-                $( 'html, body' ).animate( { scrollTop : element.offset( ).top }, 'fast' );
-                element.find( 'thead tr th:first-child' ).focus( ).blur( );
+                if ( ! that.param.scrollonpagechange || that.param.scrollonpagechange( ) ) that.scrollToTable( );
             }
         );
         

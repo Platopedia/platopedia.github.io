@@ -97,6 +97,12 @@ function Tool_Items ( deferred )
     // modal
     
     var modal_default = $( '#popup-item' );
+    var popup_start_page = null;
+
+    modal_default.on( 'show.bs.modal', function ( )
+    {
+        popup_start_page = table_default.DataTable( ).page( );
+    });
     
     // datatable
     
@@ -107,6 +113,7 @@ function Tool_Items ( deferred )
             'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             'def'         : [ { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true }, { targets : '_all', visible : false, searchable : false } ],
             'wordentries' : 'items',
+            'scrollonpagechange' : function ( ) { return popup_start_page === null },
             
             'init' : function ( datatable )
             {
@@ -135,6 +142,10 @@ function Tool_Items ( deferred )
         'hidden.bs.modal',
         function ( event )
         {
+            var changed_page = popup_start_page !== null && datatable_default.obj.page( ) !== popup_start_page;
+            popup_start_page = null;
+            if ( changed_page ) datatable_default.scrollToTable( );
+
             modal_default.find( 'audio' ).each
             (
                 function ( )
