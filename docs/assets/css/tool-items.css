@@ -111,6 +111,39 @@ i.p
     }
 }
 
+@media ( max-width : 575.98px )
+{
+    #tool_items_table_default
+    {
+        width        : 100%;
+        table-layout : fixed;
+    }
+
+    #tool_items_table_default th,
+    #tool_items_table_default td
+    {
+        white-space   : normal;
+        overflow-wrap : anywhere;
+    }
+
+    #popup-item .modal-title
+    {
+        overflow-wrap : anywhere;
+    }
+
+    #popup-item .modal-button-left
+    {
+        margin-left  : 0;
+        padding-left : 0;
+    }
+
+    #popup-item .modal-button-right
+    {
+        margin-right  : 0;
+        padding-right : 0;
+    }
+}
+
 #tool_items_form_filter label
 {
     padding-top    : .310rem;
