@@ -210,8 +210,22 @@ $( document ).ready
                             'shown.bs.modal',
                             function ( )
                             {
+                                var preserve_scroll = id === 'popup-item' && window.history.scrollRestoration === 'auto';
+                                if ( preserve_scroll ) window.history.scrollRestoration = 'manual';
+
                                 window.history.pushState( ref, '', window.location.pathname + window.location.search + hash );
                                 window.addEventListener( 'popstate', cb_back, false );
+
+                                if ( preserve_scroll )
+                                {
+                                    window.history.scrollRestoration = 'auto';
+                                    window.addEventListener( 'popstate', function restore_scroll ( event )
+                                    {
+                                        if ( event.state === ref ) return;
+                                        window.removeEventListener( 'popstate', restore_scroll );
+                                        window.setTimeout( function ( ) { window.history.scrollRestoration = 'auto' }, 0 );
+                                    });
+                                }
                             }
                         );
                         

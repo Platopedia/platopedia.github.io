@@ -97,13 +97,6 @@ function Tool_Items ( deferred )
     // modal
     
     var modal_default = $( '#popup-item' );
-    var popup_scroll_y = null;
-
-    modal_default.on( 'hide.bs.modal', function ( )
-    {
-        $( 'html, body' ).stop( true );
-        popup_scroll_y = window.scrollY;
-    });
     
     // datatable
     
@@ -142,20 +135,6 @@ function Tool_Items ( deferred )
         'hidden.bs.modal',
         function ( event )
         {
-            if ( popup_scroll_y !== null )
-            {
-                var scroll_y = popup_scroll_y;
-                popup_scroll_y = null;
-
-                window.requestAnimationFrame( function ( )
-                {
-                    if ( ! document.body.classList.contains( 'modal-open' ) && window.scrollY !== scroll_y )
-                    {
-                        window.scrollTo( { top : scroll_y, left : window.scrollX, behavior : 'instant' } );
-                    }
-                });
-            }
-
             modal_default.find( 'audio' ).each
             (
                 function ( )
