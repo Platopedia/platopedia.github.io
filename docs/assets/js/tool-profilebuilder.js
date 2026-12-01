@@ -141,11 +141,6 @@ const Tool_Profilebuilder_conf =
     },
 };
 
-const Tool_Profilebuilder_var =
-{
-    
-};
-
 /////
 
 var theme_ref =
@@ -183,15 +178,12 @@ function theme_val ( val, theme = util_theme )
     return val;
 }
 
-var Tool_Profilebuilder_canvas_param     = [ ];
-var Tool_Profilebuilder_canvaschat_param = [ ];
+var Tool_Profilebuilder_canvas_param = [ ];
 
 /* ////////////////////////////////////////////////// */
 
 function Tool_Profilebuilder ( deferred, ready )
 {
-    var that = null;
-    
     var theme_picture_default = theme_val( 'theme.picture.default' ); // 'theme.picture.default'
     
     //
@@ -257,10 +249,6 @@ function Tool_Profilebuilder ( deferred, ready )
             $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
         }
     );
-    
-    // form
-    
-    var form_default = $( '#tool_profilebuilder_form_default' );
     
     // form picture
     
@@ -493,8 +481,6 @@ function Tool_Profilebuilder ( deferred, ready )
     
     // form banner
     
-    var preload_banner = null;
-    
     var form_default_field_banner_media_preview = Util_Element_Media_Image
     (
         {
@@ -513,7 +499,6 @@ function Tool_Profilebuilder ( deferred, ready )
                     var that = event.data.that;
                     var banner = theme_val( that.value( ) );
                     form_default_field_banner_media_preview.value( banner );
-                    preload_banner = new Image( ); preload_banner.src = banner; // theme_val( that.item( ).datab( 'banner' ) );
                 },
             },
         }
@@ -535,8 +520,6 @@ function Tool_Profilebuilder ( deferred, ready )
     
     // form frame
     
-    var preload_frame = null;
-    
     var form_default_field_frame_media_preview = Util_Element_Media_Image
     (
         {
@@ -555,7 +538,6 @@ function Tool_Profilebuilder ( deferred, ready )
                     var that = event.data.that;
                     var frame = that.value( );
                     form_default_field_frame_media_preview.value( frame );
-                    preload_frame = new Image( ); preload_frame.src = frame; // that.item( ).datab( 'frame' );
                 },
             },
         }
@@ -577,7 +559,6 @@ function Tool_Profilebuilder ( deferred, ready )
     
     // form chat
     
-    var preload_chat      = null;
     var preload_chatbadge = null;
     
     var form_default_field_chat_media_preview = Util_Element_Media_Image
@@ -606,7 +587,6 @@ function Tool_Profilebuilder ( deferred, ready )
                     var that = event.data.that;
                     var chat = theme_val( that.value( ) );
                     form_default_field_chat_media_preview.value( chat );                    
-                    preload_chat      = new Image( ); preload_chat.src      = chat; // theme_val( that.item( ).datab( 'chat' ) );
                     preload_chatbadge = new Image( ); preload_chatbadge.src = that.item( ).datab( 'chatbadge' );
                 },
             },
@@ -671,21 +651,8 @@ function Tool_Profilebuilder ( deferred, ready )
     
     // form starbadge
     
-    var preload_starbadge = null;
-    
-    var form_default_field_starbadge_input_default = Util_Element_Input_Radiocheck
-    (
-        {
-            'element' : $( '#tool_profilebuilder_form_default_field_starbadge_input_default' ),
-            'callback' :
-            {
-                'init' : function ( event )
-                {
-                    var that = event.data.that;                   
-                    preload_starbadge = new Image( ); preload_starbadge.src = that.element.datab( 'starbadge' );
-                },
-            },
-        }
+    var form_default_field_starbadge_input_default = Util_Element_Input_Radiocheck(
+        { element : $( '#tool_profilebuilder_form_default_field_starbadge_input_default' ) }
     );
     
     var star_skin = $( '#tool_profilebuilder_form_default_field_starskin_input_default' );
@@ -837,9 +804,6 @@ function Tool_Profilebuilder ( deferred, ready )
     };
     
     $( document ).on( 'util_theme_out', cb_util_theme_out );
-  //if ( theme_init !== theme_curr ) cb_util_theme_out( );
-    
-    return that;
 }
 
 function Tool_Profilebuilder_valid ( picture, platoid, bio )
@@ -917,17 +881,21 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     badge_element.onload  = function ( ) { badge_deferred.resolve( ) };
     badge_element.src = badge || 'data:,';
     
-    var starbadge_deferred = $.Deferred( );
-    var starbadge_element = document.createElement( 'img' );
-    starbadge_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_starbadge' );
-    starbadge_element.onerror = function ( ) { starbadge_deferred.resolve( ) };
-    starbadge_element.onload  = function ( ) { starbadge_deferred.resolve( ) };
-    starbadge_element.src = starbadge || 'data:,';
-    
     var compo_element = document.createElement( 'div' );
     compo_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_compo' );
     compo_element.append( platoid_element );
-    for ( var n = 0; n < starbadge_n; n++ ) { compo_element.append( starbadge_element.cloneNode( true ) ) }
+
+    var starbadge_deferred = $.Deferred( );
+    if ( starbadge_n > 0 && starbadge )
+    {
+        var starbadge_element = document.createElement( 'img' );
+        starbadge_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_starbadge' );
+        starbadge_element.onerror = function ( ) { starbadge_deferred.resolve( ) };
+        starbadge_element.onload  = function ( ) { starbadge_deferred.resolve( ) };
+        starbadge_element.src = starbadge;
+        for ( var n = 0; n < starbadge_n; n++ ) { compo_element.append( starbadge_element.cloneNode( true ) ) }
+    }
+    else starbadge_deferred.resolve( );
     compo_element.append( badge_element );
     compo_element.append( chatbadge_element );
     
@@ -947,8 +915,6 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
 
 function Tool_Profilebuilder_canvaschat ( deferred, canvas, chat, repeat_x = 0, repeat_y = 0, divide = 0 )
 {
-  //Tool_Profilebuilder_canvaschat_param = Array.from( arguments );
-    
     chat = theme_val( chat );
     
     if ( canvas instanceof jQuery ) canvas = canvas.get( 0 );

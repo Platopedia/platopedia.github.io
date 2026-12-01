@@ -7,6 +7,7 @@ $( document ).ready
     function ( )
     {
         var status = $( '#items-loading' );
+        $( '#popup-info' ).insertAfter( status );
         var deferred = $.Deferred( );
         deferred.done( function ( )
         {
@@ -23,23 +24,28 @@ $( document ).ready
         }
 
         var spinner = status.html( );
-        function load_catalog ( )
+        async function load_catalog ( )
         {
             status.html( spinner );
-            fetch( url ).then( function ( response )
+            var catalog;
+            try
             {
+                var response = await fetch( url );
                 if ( ! response.ok ) throw new Error( 'Items catalog unavailable' );
-                return response.json( );
-            } ).then( function ( catalog )
-            {
-                items = catalog.media;
-                Tool_Items( deferred, catalog.rows );
-            }, function ( )
+                catalog = await response.json( );
+                if ( ! catalog || ! Array.isArray( catalog.rows ) || ! catalog.media || typeof catalog.media !== 'object' || Array.isArray( catalog.media ) )
+                    throw new Error( 'Items catalog malformed' );
+            }
+            catch ( error )
             {
                 var retry = $( '<button type="button" class="btn btn-link p-0">Retry</button>' );
                 retry.one( 'click', load_catalog );
                 status.text( 'Could not load items. ' ).append( retry );
-            } );
+                return;
+            }
+
+            items = catalog.media;
+            Tool_Items( deferred, catalog.rows );
         }
         load_catalog( );
     }
