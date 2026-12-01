@@ -21,6 +21,7 @@
   box-shadow: 0 8px 24px #0755a81a;
   text-decoration: none !important;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
 
 .home-group-feature-copy { min-width: 0; }
