@@ -4,6 +4,9 @@
     filter         : invert( var(--filter-invert) ) !important;
     -webkit-filter : invert( var(--filter-invert) ) !important;
 }
+@media (prefers-reduced-motion: no-preference) {
+    #navbar-content.collapsing { transition: height .24s ease-out; }
+}
 </style>
 
 <a class="navbar-brand" href="/">
