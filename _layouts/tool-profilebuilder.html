@@ -2,6 +2,10 @@
 layout: default
 ---
 
+{% if page.profile_catalog %}
+<link rel="preload" href="{{ page.profile_catalog }}" as="fetch" crossorigin="anonymous">
+{% endif %}
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" integrity="sha512-cyzxRvewl+FOKTtpBzYjW6x6IAYUCZy3sGP40hn+DQkqeluGRCax7qztK2ImL64SA+C7kVWdLI6wvdlStawhyw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 <link rel="stylesheet" href="/docs/assets/css/bootstrapselect.min.css" />
 <link rel="stylesheet" href="/docs/assets/css/util-bootstrapselect.css" />
@@ -12,7 +16,7 @@ layout: default
 <script type="text/javascript" src="/docs/assets/js/bootstrapselect.min.js"></script>
 <script type="text/javascript" src="/docs/assets/js/util-cropper.js?v=20261201.1"></script>
 <script type="text/javascript" src="/docs/assets/js/util-element.js"></script>
-<script type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261201.7"></script>
+<script type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261201.8"></script>
 
 <ul class="nav nav-pills nav-justified nav-heading">
     <li class="nav-item">
