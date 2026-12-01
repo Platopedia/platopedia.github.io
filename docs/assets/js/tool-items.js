@@ -8,7 +8,36 @@ $( document ).ready
     {
         var deferred = $.Deferred( );
         $.when( deferred ).then( function ( ) { $( '.loaded-b' ).attr( 'style', 'display:block !important' ) } );
-        Tool_Items( deferred );
+        var table = $( '#tool_items_table_default' );
+        var url = table.attr( 'data-catalog' );
+        if ( ! url )
+        {
+            items = window.items;
+            Tool_Items( deferred );
+            return;
+        }
+
+        var status = $( '<p class="text-center mt-3" role="status"></p>' ).insertBefore( table.closest( '.content' ) );
+        function load_catalog ( )
+        {
+            status.text( 'Loading items...' );
+            fetch( url ).then( function ( response )
+            {
+                if ( ! response.ok ) throw new Error( 'Items catalog unavailable' );
+                return response.json( );
+            } ).then( function ( catalog )
+            {
+                items = catalog.media;
+                Tool_Items( deferred, catalog.rows );
+                status.remove( );
+            }, function ( )
+            {
+                var retry = $( '<button type="button" class="btn btn-link p-0">Retry</button>' );
+                retry.one( 'click', load_catalog );
+                status.text( 'Could not load items. ' ).append( retry );
+            } );
+        }
+        load_catalog( );
     }
 );
 
@@ -35,6 +64,7 @@ $.each( [ 'id', 'type', 'name', 'price', 'info', 'new', 'disc', 'rare', 'tour', 
 var uri_image = function ( row, idx = 0 ) { return items[row.data( )[col.id]].med.images[idx].uri };
 var uri_audio = function ( row, idx = 0 ) { return items[row.data( )[col.id]].med.audios[idx].uri };
 
+var items;
 var preload = null;
 
 var query = _util_query( );
@@ -84,7 +114,7 @@ var filter =
 
 /* ////////////////////////////////////////////////// */
 
-function Tool_Items ( deferred )
+function Tool_Items ( deferred, rows )
 {
     var that = null;
     
@@ -100,12 +130,26 @@ function Tool_Items ( deferred )
     
     // datatable
     
+    var columns = [
+        { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true },
+        { targets : '_all', visible : false, searchable : false },
+    ];
+    if ( rows ) columns.unshift( { targets : col.price, data : {
+        _ : col.price + '.display', sort : col.price + '.@data-order',
+        type : col.price + '.@data-order', filter : col.price + '.@data-filter',
+    } } );
+
     var datatable_default = Util_Datatable
     (
         {
             'element'     : table_default,
             'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
-            'def'         : [ { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true }, { targets : '_all', visible : false, searchable : false } ],
+            'def'         : columns,
+            'options'     : rows ? {
+                data : rows,
+                deferRender : true,
+                rowId : function ( row ) { return 'id-' + row[col.id] },
+            } : null,
             'wordentries' : 'items',
             
             'init' : function ( datatable )
@@ -388,8 +432,9 @@ function Tool_Items_query ( datatable )
     if ( query.id && /^\S+$/.test( query.id ) )
     {
         var id = query.id;
-        if ( typeof items[id] === 'undefined' ) _util_popup_notice( 'Invalid item id' );
-        else Tool_Items_popup( datatable, datatable.row( '#id-' + id ) );
+        var row = Object.prototype.hasOwnProperty.call( items, id ) && datatable.row( '#id-' + id );
+        if ( ! row || ! row.any( ) ) _util_popup_notice( 'Invalid item id' );
+        else Tool_Items_popup( datatable, row );
         return;
     }
     

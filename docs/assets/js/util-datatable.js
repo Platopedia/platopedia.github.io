@@ -57,12 +57,7 @@ $.fn.dataTable.Api.register
         var rows = table.rows( { filter : 'applied' } );
         if ( rows[0].length < 1 ) return row;
         var rowpos = rows[0].indexOf( row.index( ) );
-        if ( rowpos < 0 ) return table.row( ':last', { filter : 'applied' } ); // return row;
-        var rowprevpos = rowpos - 1;
-        var rowprevidx = rows[0][rowprevpos];
-        if ( typeof rowprevidx == 'undefined' ) return table.row( ':last', { filter : 'applied' } ); // return row;
-        var rowprev = table.row( rowprevidx );
-        return rowprev;
+        return table.row( rows[0][rowpos > 0 ? rowpos - 1 : rows[0].length - 1] );
     }
 );
 
@@ -76,12 +71,7 @@ $.fn.dataTable.Api.register
         var rows = table.rows( { filter : 'applied' } );
         if ( rows[0].length < 1 ) return row;
         var rowpos = rows[0].indexOf( row.index( ) );
-        if ( rowpos < 0 ) return table.row( ':first', { filter : 'applied' } ); // return row;
-        var rownextpos = rowpos + 1;
-        var rownextidx = rows[0][rownextpos];
-        if ( typeof rownextidx == 'undefined' ) return table.row( ':first', { filter : 'applied' } ); // return row;
-        var rownext = table.row( rownextidx );
-        return rownext;
+        return table.row( rows[0][( rowpos + 1 ) % rows[0].length] );
     }
 );
 
@@ -93,11 +83,11 @@ $.fn.dataTable.Api.register
         var row = this;
         var table = row.table( );
         var rows = table.rows( { filter : 'applied' } );
-        var rowstotal = rows.data( ).length;
+        var rowstotal = rows[0].length;
         var rowspage = table.page.len( );
         if ( rowstotal <= rowspage ) return 0;
         var page = table.page( );
-        var rowpos = rows.nodes( ).indexOf( row.node( ) );
+        var rowpos = rows[0].indexOf( row.index( ) );
         if ( rowpos < 0 ) return page;
         var rowpage = Math.floor( rowpos / rowspage );
         if ( draw && page !== rowpage ) table.page( rowpage ).draw( drawtype );
@@ -117,6 +107,7 @@ function Util_Datatable ( param )
             'element'          : null,
             'dom'              : "<'row'<'col-sm-12 col-md-6'><'col-sm-12 col-md-6'f>><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             'def'              : null,
+            'options'          : null,
             'cache'            : false,
             'query'            : '',
             'wordentries'      : 'entries',
@@ -135,7 +126,7 @@ function Util_Datatable ( param )
     {
         var datatable = that.element.DataTable
         (
-            {
+            $.extend( {
                 dom          : that.param.dom,
                 columnDefs   : that.param.def,
                 stateSave    : that.param.cache,
@@ -192,7 +183,7 @@ function Util_Datatable ( param )
                     
                     that.objready = 1;
                 },
-            }
+            }, that.param.options )
         );
         
         datatable.on

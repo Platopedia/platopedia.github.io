@@ -82,14 +82,14 @@ function Util_Cropper ( param )
     
     that.create = function ( deferred )
     {
-        if ( that.objready ) return false; // _util_warn( 'cannot create: obj ready' );
+        if ( that.obj ) return false; // _util_warn( 'cannot create: obj ready' );
         that.obj = that._cropper( deferred );
         return that;
     }
     
     that.destroy = function ( )
     {
-        if ( ! that.objready ) return false; // _util_warn( 'cannot destroy: obj not ready' );
+        if ( ! that.obj ) return false; // _util_warn( 'cannot destroy: obj not ready' );
         that.objready = 0;
         that.obj.destroy( );
         that.obj = null;

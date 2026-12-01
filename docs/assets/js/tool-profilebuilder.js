@@ -2,29 +2,70 @@
 
 /* ////////////////////////////////////////////////// */
 
-$( document ).ready
-(
-    function ( )
+$( document ).ready( function ( )
+{
+    Tool_Profilebuilder_preview( );
+    $( '.loaded-b' ).attr( 'style', 'display:block !important' );
+
+    $( document ).on( 'util_theme_out', function ( )
     {
-        var deferred = $.Deferred( );
-        $.when( deferred ).then( function ( ) { $( '.loaded-b' ).attr( 'style', 'display:block !important' ) } );
-        Tool_Profilebuilder( deferred );
-        
-        $( '[data-toggle="tooltip"]' ).tooltip
-        (
-            {
-                container         : $( '#popup-update' ),
-                boundary          : 'viewport',
-                trigger           : 'hover focus',
-                placement         : 'top',
-                fallbackPlacement : [ 'top' ],
-            }
-        );
-        
-      //$.fn.selectpicker.Constructor.BootstrapVersion = '4';
-        setTimeout( function ( ) { $( '.is-selectpicker' ).selectpicker( ) }, 200 );
-    }
-);
+        $( '#tool_profilebuilder_canvas_default' ).empty( );
+        Tool_Profilebuilder_canvas.apply( null, Tool_Profilebuilder_canvas_param );
+    } );
+} );
+
+var editor_open;
+var editor_loading = false;
+var editor_visible = false;
+
+$( document )
+.on( 'show.bs.modal', '#popup-update', function ( ) { load_profile_editor( $( this ) ); } )
+.on( 'shown.bs.modal', '#popup-update', function ( )
+{
+    editor_visible = true;
+    if ( editor_open ) editor_open( );
+} )
+.on( 'hide.bs.modal', '#popup-update', function ( ) { editor_visible = false; } );
+
+function load_profile_editor ( modal )
+{
+    if ( editor_open || editor_loading ) return;
+    editor_loading = true;
+
+    var url = modal.attr( 'data-editor' );
+    var status = modal.find( '#profilebuilder-editor-status' );
+    if ( ! status.length ) status = $( '<p role="status"></p>' ).prependTo( modal.find( '.modal-body' ).first( ) );
+    status.text( 'Loading profile editor...' );
+
+    var markup = url ? $.ajax( { url : url, dataType : 'text' } ) : null;
+    var cropper = window.Cropper ? null : $.ajax( {
+        url : 'https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js',
+        dataType : 'script', cache : true,
+        scriptAttrs : {
+            integrity : 'sha512-6lplKUSl86rUVprDIjiW8DuOniNX8UDoRATqZSds/7t6zCQZfaCe3e5zcGaQwxa8Kpn5RTM9Fvl3X2lLV4grPQ==',
+            crossorigin : 'anonymous', referrerpolicy : 'no-referrer',
+        },
+    } );
+    var picker = $.fn.selectpicker ? null : $.ajax( {
+        url : '/docs/assets/js/bootstrapselect.min.js', dataType : 'script', cache : true, scriptAttrs : {},
+    } );
+
+    Promise.allSettled( [ markup, cropper, picker ] ).then( function ( results )
+    {
+        editor_loading = false;
+        if ( results.some( function ( result ) { return result.status === 'rejected' } ) )
+        {
+            var retry = $( '<button type="button" class="btn btn-link p-0">Retry</button>' );
+            retry.one( 'click', function ( ) { load_profile_editor( modal ); } );
+            status.text( 'Could not load the profile editor. ' ).append( retry );
+            return;
+        }
+        if ( url ) status[0].insertAdjacentHTML( 'beforebegin', results[0].value );
+        status.remove( );
+        editor_open = Tool_Profilebuilder_editor( );
+        if ( editor_visible ) editor_open( );
+    } );
+}
 
 /* ////////////////////////////////////////////////// */
 
@@ -89,19 +130,13 @@ var Tool_Profilebuilder_canvaschat_param = [ ];
 
 /* ////////////////////////////////////////////////// */
 
-function Tool_Profilebuilder ( deferred )
+function Tool_Profilebuilder_preview ( )
 {
-    var that = null;
-    
-    var theme_picture_default = theme_val( 'theme.picture.default' ); // 'theme.picture.default'
-    
-    //
-    
     Tool_Profilebuilder_canvas
     (
-        deferred,
+        undefined,
         $( '#tool_profilebuilder_canvas_default' ),
-        theme_picture_default,
+        theme_val( 'theme.picture.default' ),
         'Platopedia',
         'theme.platoidcolor.default',
         'Platopedia.com/profilebuilder',
@@ -115,7 +150,10 @@ function Tool_Profilebuilder ( deferred )
         undefined,
         0,
     );
-    
+}
+
+function Tool_Profilebuilder_editor ( )
+{
     // cropper
     
     var cropper_default = Util_Cropper
@@ -132,17 +170,6 @@ function Tool_Profilebuilder ( deferred )
     // modal
     
     var modal_default = $( '#popup-update' );
-    
-    modal_default.on
-    (
-        'shown.bs.modal',
-        function ( event )
-        {
-            cropper_default.create( );
-            
-            $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
-        }
-    );
     
     modal_default.on
     (
@@ -295,10 +322,7 @@ function Tool_Profilebuilder ( deferred )
                 {
                     form_default_field_picture_button_edit.on( false );
                     
-                    var picture = url; // theme_val( url );
-                    if ( picture === 'theme.picture.default' ) picture = theme_picture_default;
-                    
-                    form_default_field_picture_media_preview.value( picture );
+                    form_default_field_picture_media_preview.value( theme_val( url ) );
                 },
             },
         }
@@ -719,26 +743,26 @@ function Tool_Profilebuilder ( deferred )
     
     //
     
-    var cb_util_theme_out = function ( )
+    $( document ).on( 'util_theme_out', function ( )
     {
-        canvas_default.empty( );
-        
         form_default_field_banner_input_default.eventexecute( 'change' );
         form_default_field_chat_input_default  .eventexecute( 'change' );
-        
-        Tool_Profilebuilder_canvas.apply( null, Tool_Profilebuilder_canvas_param );
+    } );
+
+    modal_default.find( '.is-selectpicker' ).selectpicker( );
+    modal_default.find( '[data-toggle="tooltip"]' ).tooltip( {
+        container : modal_default,
+        boundary : 'viewport',
+        trigger : 'hover focus',
+        placement : 'top',
+        fallbackPlacement : [ 'top' ],
+    } );
+
+    return function ( )
+    {
+        cropper_default.create( );
+        $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
     };
-    
-    $( document ).on( 'util_theme_out', cb_util_theme_out );
-  //if ( theme_init !== theme_curr ) cb_util_theme_out( );
-    
-    //
-    
-    if ( typeof deferred !== 'undefined' ) deferred.resolve( );
-    
-    //
-    
-    return that;
 }
 
 function Tool_Profilebuilder_valid ( picture, platoid, bio )
