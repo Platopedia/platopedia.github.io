@@ -8,6 +8,10 @@ $( document ).ready
     {
         var deferred = $.Deferred( );
         $.when( deferred ).then( function ( ) { $( '.loaded-b' ).attr( 'style', 'display:block !important' ) } );
+        $( '#tool_profilebuilder_canvas_default' ).html(
+            '<div class="h-100 d-flex align-items-center justify-content-center" role="status">' +
+            '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">Loading profile preview</span></div>'
+        );
         Tool_Profilebuilder( deferred );
         
         $( '[data-toggle="tooltip"]' ).tooltip
@@ -972,7 +976,11 @@ function Tool_Profilebuilder_canvaschat ( deferred, canvas, chat, repeat_x = 0, 
     
     var chat_deferred = $.Deferred( );
     var chat_element = document.createElement( 'img' );
-    chat_element.onerror = function ( ) { chat_deferred.resolve( ) };
+    chat_element.onerror = function ( )
+    {
+        canvas.width = canvas.height = 0;
+        if ( typeof deferred !== 'undefined' ) deferred.resolve( );
+    };
     chat_element.onload  = function ( ) { chat_deferred.resolve( ) };
     chat_element.src = chat || 'data:,';
     
