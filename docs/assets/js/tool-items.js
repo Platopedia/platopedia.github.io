@@ -118,6 +118,7 @@ var filter =
   //query    : null,
     cat      : null,
     type     : null,
+    currency : null,
     pricemin : null,
     pricemax : null,
 };
@@ -223,6 +224,13 @@ function Tool_Items_filter ( datatable )
                 <div class="form-group">\
                     <select id="tool_items_form_filter_field_type" class="custom-select custom-select-sm form-control form-control-sm" autocomplete="off">\
                         <option value="Any" data-filter-col="" data-filter-val="" selected>Any Type</option>\
+                    </select>\
+                </div>\
+                <div class="form-group">\
+                    <select id="tool_items_form_filter_field_currency" class="custom-select custom-select-sm form-control form-control-sm" aria-label="Currency" autocomplete="off">\
+                        <option value="" selected>Any Currency</option>\
+                        <option value="p">Pips</option>\
+                        <option value="c">Coins</option>\
                     </select>\
                 </div>\
                 <div class="form-group">\
@@ -355,6 +363,12 @@ function Tool_Items_filter ( datatable )
         }
     );
     
+    $( '#tool_items_form_filter_field_currency' ).on( 'change', function ( )
+    {
+        filter.currency = this.value;
+        datatable.draw( );
+    } );
+
     // field pricemin
     
     var field_pricemin = $( '#tool_items_form_filter_field_pricemin' );
@@ -419,9 +433,18 @@ function Tool_Items_filter ( datatable )
             if ( filter.list && typeof cache.ref.list[row_data[col.id]] === 'undefined' ) return false;
             if ( filter.cat  && row_data[filter.cat [0]] != filter.cat [1]              ) return false;
             if ( filter.type && row_data[filter.type[0]] != filter.type[1]              ) return false;
+            var cost = row_data[col.price];
+            if ( filter.currency && ! cost.display.includes( '<i class="' + filter.currency + '"></i>' ) ) return false;
             if ( filter.pricemin || filter.pricemax )
             {
-                var price = parseFloat( row_data[col.price]['@data-order'] ) || 0;
+                var order = cost['@data-order'];
+                if ( filter.currency )
+                {
+                    // Dual prices store coins and pips as "coins.pips" for sorting.
+                    var amounts = String( order ).split( '.' );
+                    order = filter.currency === 'p' && amounts.length > 1 ? amounts[1] : amounts[0];
+                }
+                var price = parseFloat( order ) || 0;
                 if ( filter.pricemin && filter.pricemin[0] > price ) return false;
                 if ( filter.pricemax && filter.pricemax[0] < price ) return false;
             }

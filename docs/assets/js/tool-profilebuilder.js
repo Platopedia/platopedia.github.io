@@ -184,7 +184,8 @@ var Tool_Profilebuilder_canvas_param = [ ];
 
 function Tool_Profilebuilder ( deferred, ready )
 {
-    var theme_picture_default = theme_val( 'theme.picture.default' ); // 'theme.picture.default'
+    var default_picture = 'theme.picture.default';
+    var picture_source;
     
     //
     
@@ -192,7 +193,7 @@ function Tool_Profilebuilder ( deferred, ready )
     (
         deferred,
         $( '#tool_profilebuilder_canvas_default' ),
-        theme_picture_default,
+        default_picture,
         'Platopedia',
         'theme.platoidcolor.default',
         'Platopedia.com/profilebuilder',
@@ -223,6 +224,14 @@ function Tool_Profilebuilder ( deferred, ready )
     // modal
     
     var modal_default = $( '#popup-update' );
+
+    modal_default.on( 'show.bs.modal', function ( )
+    {
+        if ( picture_source !== default_picture ) return;
+        var picture = theme_val( picture_source );
+        if ( form_default_field_picture_media_preview.value( ) !== picture )
+            form_default_field_picture_media_preview.value( picture );
+    } );
     
     modal_default.on
     (
@@ -385,10 +394,9 @@ function Tool_Profilebuilder ( deferred, ready )
                 {
                     form_default_field_picture_button_edit.on( false );
                     
-                    var picture = url; // theme_val( url );
-                    if ( picture === 'theme.picture.default' ) picture = theme_picture_default;
+                    picture_source = url;
                     
-                    form_default_field_picture_media_preview.value( picture );
+                    form_default_field_picture_media_preview.value( theme_val( picture_source ) );
                 },
             },
         }
@@ -740,11 +748,23 @@ function Tool_Profilebuilder ( deferred, ready )
                             (
                                 function ( )
                                 {
-                                    var picture_element = cropper_default.canvascirc( 1000, 1000 );
-                                    if ( ! picture_element ) return;
-                                    var picture_url = picture_element.toDataURL( 'image/png' );
+                                    if ( ! cropper_default.objready ) return;
+                                    var picture = picture_source;
+                                    if ( picture === default_picture )
+                                    {
+                                        var crop = cropper_default.obj.getData( true );
+                                        var image = cropper_default.obj.getImageData( );
+                                        if ( crop.x || crop.y || crop.rotate || crop.scaleX !== 1 || crop.scaleY !== 1 ||
+                                            crop.width !== image.naturalWidth || crop.height !== image.naturalHeight )
+                                            picture = null;
+                                    }
+                                    if ( picture !== default_picture )
+                                    {
+                                        var picture_element = cropper_default.canvascirc( 1000, 1000 );
+                                        if ( ! picture_element ) return;
+                                        picture = picture_element.toDataURL( 'image/png' );
+                                    }
                                     
-                                    var picture      = picture_url;
                                     var platoid      = form_default_field_platoid_input_default     .value( );
                                     var platoidcolor = form_default_field_platoidcolor_input_default.value( );
                                     var bio          = form_default_field_bio_input_default         .value( );
@@ -795,8 +815,6 @@ function Tool_Profilebuilder ( deferred, ready )
     
     var cb_util_theme_out = function ( )
     {
-        canvas_default.empty( );
-        
         form_default_field_banner_input_default.eventexecute( 'change' );
         form_default_field_chat_input_default  .eventexecute( 'change' );
         
@@ -819,7 +837,8 @@ function Tool_Profilebuilder_valid ( picture, platoid, bio )
 
 function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoidcolor, bio, banner, frame, frame_layer, chat, chat_color, chatbadge, badge, starbadge, starbadge_n )
 {
-    Tool_Profilebuilder_canvas_param = Array.from( arguments );
+    var render = Array.from( arguments );
+    Tool_Profilebuilder_canvas_param = render;
     
     platoidcolor = theme_val( platoidcolor );
     banner       = theme_val( banner       );
@@ -832,7 +851,7 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     picture_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_picture' );
     picture_element.onerror = function ( ) { picture_deferred.resolve( ) };
     picture_element.onload  = function ( ) { picture_deferred.resolve( ) };
-    picture_element.src = picture || 'data:,';
+    picture_element.src = theme_val( picture ) || 'data:,';
     
     var platoid_element = document.createElement( 'span' );
     platoid_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_platoid' );
@@ -903,6 +922,7 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     (
         function ( )
         {
+            if ( render !== Tool_Profilebuilder_canvas_param ) return;
             canvas.innerHTML = '';
             canvas.append( banner_element, frame_element, picture_element, compo_element, chat_element, bio_element );
             
