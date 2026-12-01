@@ -1,11 +1,10 @@
 .home-bulletins .home-group-feature-column {
   display: flex;
-  padding: 15px 0;
+  padding: 15px;
 }
 
 .home-group-feature {
   --color-text: #fff;
-  --color-link: #fff;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
   align-items: center;
@@ -16,11 +15,9 @@
   overflow: hidden;
   border: 1px solid #1687ef;
   border-radius: 18px;
-  color: #fff !important;
+  color: #fff;
   background: radial-gradient(ellipse at top right, #1687ef44, transparent 65%), linear-gradient(125deg, #083c86, #0a58b8);
   box-shadow: 0 8px 24px #0755a81a;
-  text-decoration: none !important;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .home-group-feature-copy { min-width: 0; }
@@ -56,7 +53,7 @@
   font-size: 15px;
   line-height: 1.65;
 }
-.home-group-feature-cta {
+a.home-group-feature-cta {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -68,7 +65,9 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
-  transition: background-color .18s ease, transform .18s ease;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s ease;
 }
 .home-group-feature-cta svg {
   flex: none;
@@ -81,10 +80,10 @@
   stroke-linejoin: round;
 }
 .home-group-feature-art { display: block; width: 100%; height: auto; }
-.home-group-feature:focus-visible { outline: 3px solid #1687ef; outline-offset: 4px; }
-.home-group-feature:is(:active, :focus-visible) .home-group-feature-cta { background: #e1f2ff; }
-.home-group-feature:active .home-group-feature-cta { transform: translateY(1px); }
-@media (hover: hover) { .home-group-feature:hover .home-group-feature-cta { background: #e1f2ff; } }
+.home-group-feature-cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.home-group-feature-cta:is(:active, :focus-visible) { background: #e1f2ff; }
+.home-group-feature-cta:active { transition-duration: 0s; }
+@media (hover: hover) { .home-group-feature-cta:hover { background: #e1f2ff; } }
 @media (max-width: 991.98px) {
   .home-group-feature { grid-template-columns: minmax(0, 1fr); min-height: 280px; padding: 24px; }
   .home-group-feature-art { display: none; }
