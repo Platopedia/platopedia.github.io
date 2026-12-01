@@ -26,7 +26,6 @@ $( document ).ready
         var spinner = status.html( );
         async function load_catalog ( )
         {
-            status.html( spinner );
             var catalog;
             try
             {
@@ -39,7 +38,11 @@ $( document ).ready
             catch ( error )
             {
                 var retry = $( '<button type="button" class="btn btn-link p-0">Retry</button>' );
-                retry.one( 'click', load_catalog );
+                retry.one( 'click', function ( )
+                {
+                    status.html( spinner );
+                    load_catalog( );
+                } );
                 status.text( 'Could not load items. ' ).append( retry );
                 return;
             }

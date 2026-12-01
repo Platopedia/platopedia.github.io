@@ -139,26 +139,6 @@ h1
     z-index      : 11;
 }
 
-#tool_profilebuilder_canvas_default_element_picture[data-picture-theme]
-{
-    filter: invert(0);
-}
-
-/* The two default pictures are exact color inverses with identical transparency. */
-body[data-theme="dark"] #tool_profilebuilder_canvas_default_element_picture[data-picture-theme="light"],
-body[data-theme="light"] #tool_profilebuilder_canvas_default_element_picture[data-picture-theme="dark"]
-{
-    filter: invert(1);
-}
-
-@media (prefers-reduced-motion: no-preference)
-{
-    #tool_profilebuilder_canvas_default_element_picture[data-picture-theme]
-    {
-        transition: filter 150ms ease;
-    }
-}
-
 #tool_profilebuilder_canvas_default_element_compo
 {
     display         : flex;

@@ -50,7 +50,6 @@ $( document ).ready( function ( )
 
     async function load_catalog ( )
     {
-        status.html( spinner );
         try
         {
             var response = await fetch( url );
@@ -64,7 +63,11 @@ $( document ).ready( function ( )
         catch ( error )
         {
             var retry = $( '<button type="button" class="btn btn-link p-0">Retry</button>' );
-            retry.one( 'click', load_catalog );
+            retry.one( 'click', function ( )
+            {
+                status.html( spinner );
+                load_catalog( );
+            } );
             status.text( 'Could not load profile choices. ' ).append( retry );
             return;
         }
@@ -127,6 +130,8 @@ function Tool_Profilebuilder_fill_picker ( select, choices )
 
 /* ////////////////////////////////////////////////// */
 
+var theme_text_color = { light: '#343A40', dark: '#CBC5BF' };
+
 var theme_ref =
 {
     'theme.picture.default' :
@@ -144,11 +149,8 @@ var theme_ref =
         'light' : '/docs/assets/images/profilebuilder/chat/iap_greybubble_asset.png',
         'dark'  : '/docs/assets/images/profilebuilder/chat/iap_darkbubble_asset.png',
     },
-    'theme.chat_color.default' :
-    {
-        'light' : '#343A40',
-        'dark'  : '#CBC5BF',
-    },
+    'theme.platoidcolor.default' : theme_text_color,
+    'theme.chat_color.default' : theme_text_color,
 };
 
 function theme_val ( val, theme = util_theme )
@@ -157,8 +159,7 @@ function theme_val ( val, theme = util_theme )
     return val;
 }
 
-var Tool_Profilebuilder_render = 0;
-var Tool_Profilebuilder_refresh_theme;
+var Tool_Profilebuilder_preview_args;
 
 /* ////////////////////////////////////////////////// */
 
@@ -804,13 +805,14 @@ function Tool_Profilebuilder ( deferred, ready )
     
     //
     
-    var cb_util_theme_out = function ( )
+    var preview_theme = util_theme;
+    $( document ).on( 'util_theme_out', function ( )
     {
+        if ( preview_theme === util_theme ) return;
+        preview_theme = util_theme;
         if ( modal_default.hasClass( 'show' ) ) refresh_editor_theme( );
-        if ( Tool_Profilebuilder_refresh_theme ) Tool_Profilebuilder_refresh_theme( );
-    };
-    
-    $( document ).on( 'util_theme_out', cb_util_theme_out );
+        Tool_Profilebuilder_canvas.apply( null, Tool_Profilebuilder_preview_args );
+    } );
 }
 
 function Tool_Profilebuilder_valid ( picture, platoid, bio )
@@ -826,7 +828,8 @@ function Tool_Profilebuilder_valid ( picture, platoid, bio )
 
 function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoidcolor, bio, banner, frame, frame_layer, chat, chat_color, chatbadge, badge, starbadge, starbadge_n )
 {
-    var render = ++Tool_Profilebuilder_render;
+    var render = Array.from( arguments );
+    Tool_Profilebuilder_preview_args = render;
     var theme = util_theme;
     
     if ( canvas instanceof jQuery ) canvas = canvas.get( 0 );
@@ -834,22 +837,18 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     var picture_deferred = $.Deferred( );
     var picture_element = document.createElement( 'img' );
     picture_element.id = 'tool_profilebuilder_canvas_default_element_picture';
-    if ( picture === 'theme.picture.default' )
-        picture_element.dataset.pictureTheme = theme === 'dark' ? 'dark' : 'light';
     picture_element.onerror = function ( ) { picture_deferred.resolve( ) };
     picture_element.onload  = function ( ) { picture_deferred.resolve( ) };
     picture_element.src = theme_val( picture, theme ) || 'data:,';
     
     var platoid_element = document.createElement( 'span' );
     platoid_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_platoid' );
-    if ( platoidcolor !== 'theme.platoidcolor.default' ) platoid_element.style.color = platoidcolor;
+    platoid_element.style.color = theme_val( platoidcolor, theme );
     platoid_element.innerHTML = platoid;
     
     var bio_element = document.createElement( 'span' );
     bio_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_bio' );
-    var themed_chat = chat === 'theme.chat.default';
-    if ( themed_chat || chat_color !== 'theme.chat_color.default' )
-        bio_element.style.color = theme_val( chat_color, theme );
+    bio_element.style.color = theme_val( chat_color, theme );
     bio_element.innerHTML = bio;
     
     var banner_deferred = $.Deferred( );
@@ -911,37 +910,9 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     (
         function ( )
         {
-            if ( render !== Tool_Profilebuilder_render ) return;
+            if ( render !== Tool_Profilebuilder_preview_args ) return;
             canvas.replaceChildren( banner_element, frame_element, picture_element, compo_element, chat_element, bio_element );
 
-            var chat_update = 0;
-            Tool_Profilebuilder_refresh_theme = function ( )
-            {
-                if ( theme === util_theme ) return;
-                theme = util_theme;
-                if ( banner === 'theme.banner.default' ) banner_element.src = theme_val( banner );
-                if ( ! themed_chat ) return;
-
-                var update = ++chat_update;
-                var source = theme_val( chat, theme );
-                if ( chat_element.dataset.chatSource === source ) return;
-
-                // Swap the bubble and its text color together once the new bubble is ready.
-                var next_chat = document.createElement( 'canvas' );
-                next_chat.id = chat_element.id;
-                var ready = $.Deferred( );
-                ready.done( function ( )
-                {
-                    if ( update !== chat_update || render !== Tool_Profilebuilder_render || ! next_chat.width ) return;
-
-                    chat_element.replaceWith( next_chat );
-                    chat_element = next_chat;
-                    bio_element.style.color = theme_val( chat_color, theme );
-                } );
-                Tool_Profilebuilder_canvaschat( ready, next_chat, source, 900, 100 );
-            };
-            Tool_Profilebuilder_refresh_theme( );
-            
             if ( typeof deferred !== 'undefined' ) deferred.resolve( );
         }
     );
