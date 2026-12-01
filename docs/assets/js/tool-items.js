@@ -97,17 +97,23 @@ function Tool_Items ( deferred )
     // modal
     
     var modal_default = $( '#popup-item' );
+    var popup_scroll_y = null;
+
+    modal_default.on( 'hide.bs.modal', function ( )
+    {
+        $( 'html, body' ).stop( true );
+        popup_scroll_y = window.scrollY;
+    });
     
     // datatable
     
-    Util_Datatable
+    var datatable_default = Util_Datatable
     (
         {
             'element'     : table_default,
             'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             'def'         : [ { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true }, { targets : '_all', visible : false, searchable : false } ],
             'wordentries' : 'items',
-            'scrollonpagechange' : function ( ) { return ! modal_default.is( ':visible' ) },
             
             'init' : function ( datatable )
             {
@@ -136,6 +142,20 @@ function Tool_Items ( deferred )
         'hidden.bs.modal',
         function ( event )
         {
+            if ( popup_scroll_y !== null )
+            {
+                var scroll_y = popup_scroll_y;
+                popup_scroll_y = null;
+
+                window.requestAnimationFrame( function ( )
+                {
+                    if ( ! document.body.classList.contains( 'modal-open' ) && window.scrollY !== scroll_y )
+                    {
+                        window.scrollTo( { top : scroll_y, left : window.scrollX, behavior : 'instant' } );
+                    }
+                });
+            }
+
             modal_default.find( 'audio' ).each
             (
                 function ( )

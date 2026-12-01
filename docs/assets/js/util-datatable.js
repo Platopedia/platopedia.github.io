@@ -123,7 +123,6 @@ function Util_Datatable ( param )
             'init'             : null,
             'callbackrowclick' : null,
             'callbackinfo'     : null,
-            'scrollonpagechange' : null,
         },
     );
     
@@ -201,8 +200,6 @@ function Util_Datatable ( param )
             'page.dt',
             function ( )
             {
-                if ( that.param.scrollonpagechange && ! that.param.scrollonpagechange( ) ) return;
-
                 var element = $( this );
                 $( 'html, body' ).animate( { scrollTop : element.offset( ).top }, 'fast' );
                 element.find( 'thead tr th:first-child' ).focus( ).blur( );
