@@ -472,6 +472,7 @@ heading: <img src="/docs/assets/images/groups/artrade/artrade-thumbnail.webp" />
   </div>
 </div>
 
+{% include artrade-items-catalog.html %}
 <script>
 
 const COLLECTION_API_BASE = "https://artrade-collection.platopedia.workers.dev";
@@ -689,53 +690,16 @@ function pill(label, value){
 }
 
 async function loadCatalog(){
-  const response = await fetch("/items.html", { cache:"force-cache" });
-  if(!response.ok) throw new Error("Could not load item catalog.");
-
-  const html = await response.text();
-  const doc = new DOMParser().parseFromString(html, "text/html");
-  const rows = doc.querySelectorAll("#tool_items_table_default tbody tr");
-  const imageMatch = html.match(/var items = (\{[\s\S]*?\});/);
-  const images = imageMatch ? JSON.parse(imageMatch[1]) : {};
-  const map = new Map();
-
-  rows.forEach(row => {
-    const id = row.children[0]?.textContent.trim();
-    if(!id) return;
-
-    const type = row.children[1]?.textContent.trim() || "Unknown";
-    const name = row.children[2]?.textContent.trim() || `Item ${id}`;
-    const priceCell = row.children[3];
-    const rare = row.children[7]?.textContent.trim() === "1";
-    let currency = "";
-    let price = "";
-    let priceValue = null;
-
-    if(priceCell){
-      const icon = priceCell.querySelector("i");
-      if(icon?.classList.contains("c")) currency = "c";
-      if(icon?.classList.contains("p")) currency = "p";
-      const parsed = priceCell.textContent.replace(/,/g, "").trim();
-      const numeric = parseInt(parsed, 10);
-      if(!Number.isNaN(numeric)) priceValue = numeric;
-      if(parsed) price = currency ? `${parsed}${currency}` : parsed;
-    }
-
-    const imgUri = images[id]?.med?.images?.find(image => image.uri)?.uri;
-    map.set(id, {
-      id,
-      type,
-      name,
-      price,
-      priceValue,
-      currency,
-      rare,
-      img: imgUri ? "https://profile.platocdn.com/" + imgUri : "",
-      search: `${id} ${type} ${name} ${price} ${rare ? "rare" : "non-rare"}`.toLowerCase()
-    });
-  });
-
-  itemMap = map;
+  const items = await loadArtradeItemsCatalog();
+  itemMap = new Map(items.map(({price, ...item}) => {
+    const priceLabel = price === null ? "N/A" : `${price}${item.currency}`;
+    return [item.id, {
+      ...item,
+      price:priceLabel,
+      priceValue:price,
+      search: `${item.id} ${item.type} ${item.name} ${priceLabel} ${item.rare ? "rare" : "non-rare"}`.toLowerCase()
+    }];
+  }));
   populateCategoryFilter();
 }
 

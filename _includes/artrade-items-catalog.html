@@ -1,0 +1,36 @@
+{% assign items_page = site.pages | where: "path", "items.html" | first %}
+<script>
+async function loadArtradeItemsCatalog(){
+  const response = await fetch({{ items_page.items_catalog | jsonify }});
+  if(!response.ok) throw new Error("Could not load item catalog.");
+
+  const catalog = await response.json();
+  if(!Array.isArray(catalog?.rows) || !catalog.rows.length || !catalog.media ||
+     typeof catalog.media !== "object" || Array.isArray(catalog.media)){
+    throw new Error("Could not load item catalog.");
+  }
+
+  const decoder = document.createElement("textarea");
+  function decode(text){
+    if(!text || !text.includes("&")) return text;
+    decoder.innerHTML = text;
+    return decoder.value;
+  }
+
+  return catalog.rows.map(row => {
+    const [id, type, name, cost] = row;
+    const currency = cost?.display?.match(/<i class="([cp])"><\/i>/)?.[1] || "";
+    const amount = currency ? parseInt(cost["@data-order"], 10) : NaN;
+    const uri = catalog.media[id]?.med?.images?.find(image => image.uri)?.uri;
+    return {
+      id,
+      type:decode(type) || "Unknown",
+      name:decode(name) || `Item ${id}`,
+      price:Number.isFinite(amount) ? amount : null,
+      currency,
+      rare:row[7] === "1",
+      img:uri ? "https://profile.platocdn.com/" + uri : ""
+    };
+  });
+}
+</script>

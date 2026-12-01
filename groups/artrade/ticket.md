@@ -284,6 +284,7 @@ input, textarea {
 
 <div class="linebreak"></div>
 
+{% include artrade-items-catalog.html %}
 <script>
 
 const MERCHANT_COINS_PER_PIP = 250;
@@ -417,7 +418,6 @@ const platoClear = document.getElementById("plato-clear");
 const friendClear = document.getElementById("friend-clear");
 const searchClear = document.getElementById("search-clear");
 
-let itemImages = {};
 let itemsIndex = [];
 let selectedItems = [];
 let submitting = false;
@@ -554,67 +554,9 @@ searchClear.onclick = ()=>{
 
 async function loadItems(){
 
-  const res = await fetch("/items.html");
-  const html = await res.text();
-
-  const doc = new DOMParser().parseFromString(html,"text/html");
-
-  const rows = doc.querySelectorAll("#tool_items_table_default tbody tr");
-
-  const imgMatch = html.match(/var items = (\{[\s\S]*?\});/);
-
-  if(imgMatch){
-    itemImages = JSON.parse(imgMatch[1]);
-  }
-
-  rows.forEach(row=>{
-
-    const id = row.children[0].textContent.trim();
-    const type = row.children[1].textContent.trim();
-    const name = row.children[2].textContent.trim();
-
-    const rareFlag = row.children[7]?.textContent.trim() === "1";
-
-    // Hype items are not available through Artrade.
-    if(type.toLowerCase() === "hype"){
-      return;
-    }
-
-    // Toggle this filter with HIDE_RARE_BUNDLES near the top of this script.
-    if(HIDE_RARE_BUNDLES && type === "Bundle" && rareFlag){
-      return;
-    }
-
-    // Extract price cell (4th column)
-    const priceCell = row.children[3];
-
-    let price = null;
-    let currency = null;
-
-    if(priceCell){
-      const icon = priceCell.querySelector("i");
-
-      if(icon){
-        if(icon.classList.contains("c")) currency = "c";
-        if(icon.classList.contains("p")) currency = "p";
-      }
-
-      const priceText = priceCell.textContent.replace(/,/g,"").trim();
-      const parsed = parseInt(priceText,10);
-      if(!isNaN(parsed)) price = parsed;
-    }
-
-    const imgUri = itemImages[id]?.med?.images?.find(i=>i.uri)?.uri;
-
-    itemsIndex.push({
-      id,
-      name,
-      img: imgUri ? "https://profile.platocdn.com/" + imgUri : "",
-      price,
-      currency
-    });
-
-  });
+  itemsIndex = (await loadArtradeItemsCatalog()).filter(item =>
+    item.type.toLowerCase() !== "hype" && !(HIDE_RARE_BUNDLES && item.type === "Bundle" && item.rare)
+  );
 
   searchInput.addEventListener("input", e=>{
 
@@ -646,9 +588,11 @@ async function loadItems(){
       const priceLabel = i.price ? `${i.price}${currencyLabel}` : "";
 
       item.innerHTML = `
-        <img src="${i.img}" style="width:40px;height:26px;object-fit:contain;flex-shrink:0;">
-        <span class="item-name">${i.name}${priceLabel ? ` (${priceLabel})` : ""}</span>
+        <img alt="" style="width:40px;height:26px;object-fit:contain;flex-shrink:0;">
+        <span class="item-name"></span>
       `;
+      if(i.img) item.firstElementChild.src = i.img;
+      item.lastElementChild.textContent = i.name + (priceLabel ? ` (${priceLabel})` : "");
 
       item.onclick = ()=>{
 
@@ -694,16 +638,19 @@ async function loadItems(){
 
 }
 
-let itemsLoaded = false;
+let itemsLoad;
 
-searchInput.addEventListener("focus", async ()=>{
-  if(!itemsLoaded){
-    await loadItems();
-    itemsLoaded = true;
+searchInput.addEventListener("focus", ()=>{
+  if(itemsLoad) return;
 
-    // Re-trigger search after items load (fix for typing before load completes)
+  itemsLoad = loadItems().then(()=>{
+    itemsError.style.display = "none";
     searchInput.dispatchEvent(new Event("input"));
-  }
+  }).catch(()=>{
+    itemsLoad = null;
+    itemsError.textContent = "Could not load item catalog. Focus the search field to retry.";
+    itemsError.style.display = "block";
+  });
 });
 
 function clearItems(){
