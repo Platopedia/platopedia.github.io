@@ -8244,5 +8244,9 @@
     ["Zombie Hand*","iap_badge_zombiehand.webp","Zombie Hand","iap_badge_zombiehand_54x54.webp","",""],
     ["Zoned Out*","badges/iap_badge_zonedout.webp","Zoned Out","badges/iap_badge_zonedout_54x54.webp","",""],
     ["Zzzzz...*","iap_badge_zzzzz.webp","Zzzzz...","iap_badge_zzzzz_54x54.webp","",""]
+  ],
+  "starskin": [
+    ["Black Star","star_skins/iap_badge_blackstar_54x54.webp","Black Star","star_skins/iap_badge_blackstar_54x54.webp","",""],
+    ["OG Gold Star Skin","star_skins/iap_badge_oggoldstar_54x54.webp","OG Gold Star Skin","star_skins/iap_badge_oggoldstar_54x54.webp","",""]
   ]
 }

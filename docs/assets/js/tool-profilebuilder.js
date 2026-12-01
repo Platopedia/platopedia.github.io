@@ -57,6 +57,7 @@ $( document ).ready( function ( )
             var response = await fetch( url );
             if ( ! response.ok ) throw new Error( 'Profile choices unavailable' );
             var catalog = await response.json( );
+            if ( catalog && typeof catalog.starskin === 'undefined' ) catalog.starskin = [];
             var pickers = form.find( '[data-picker]' ).toArray( );
             if ( ! catalog || ! pickers.every( function ( select ) { return Array.isArray( catalog[select.dataset.picker] ); } ) )
                 throw new Error( 'Profile choices missing' );
@@ -688,6 +689,9 @@ function Tool_Profilebuilder ( deferred, ready )
         }
     );
     
+    var star_skin = $( '#tool_profilebuilder_form_default_field_starskin_input_default' );
+    var star_skin_menu = star_skin.length ? Util_Element_Input_Menu( { element : star_skin } ) : null;
+
     // form reset
     
     var form_default_button_reset = Util_Element_Button_Default
@@ -714,6 +718,7 @@ function Tool_Profilebuilder ( deferred, ready )
                             form_default_field_chat_input_default        .reset( );
                             form_default_field_badge_input_default       .reset( );
                             form_default_field_starbadge_input_default   .reset( );
+                            if ( star_skin_menu ) star_skin_menu.reset( );
                             
                             var valid = Tool_Profilebuilder_valid
                             (
@@ -784,7 +789,8 @@ function Tool_Profilebuilder ( deferred, ready )
                                     var chat_color   = form_default_field_chat_input_default        .item( ).datab( 'chat-color' );
                                     var chatbadge    = form_default_field_chat_input_default        .item( ).datab( 'chatbadge' );
                                     var badge        = form_default_field_badge_input_default       .item( ).datab( 'badge' );
-                                    var starbadge    = form_default_field_starbadge_input_default   .element.datab( 'starbadge' );
+                                    var starbadge    = ( star_skin_menu && star_skin_menu.value( ) ) ||
+                                        form_default_field_starbadge_input_default.element.datab( 'starbadge' );
                                     var starbadge_n  = form_default_field_starbadge_input_default   .value( );
                                     
                                     Tool_Profilebuilder_canvas
