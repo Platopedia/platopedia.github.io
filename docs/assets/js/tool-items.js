@@ -20,7 +20,7 @@ $( document ).ready
         var status = $( '<p class="text-center mt-3" role="status"></p>' ).insertBefore( table.closest( '.content' ) );
         function load_catalog ( )
         {
-            status.text( 'Loading items...' );
+            status.html( '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">Loading items</span>' );
             fetch( url ).then( function ( response )
             {
                 if ( ! response.ok ) throw new Error( 'Items catalog unavailable' );
