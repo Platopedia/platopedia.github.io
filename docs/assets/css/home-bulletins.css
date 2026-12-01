@@ -5,6 +5,8 @@
 
 .home-group-feature {
   --color-text: #fff;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 210px;
   align-items: center;
@@ -16,8 +18,17 @@
   border: 1px solid #1687ef;
   border-radius: 18px;
   color: #fff;
-  background: radial-gradient(ellipse at top right, #1687ef44, transparent 65%), linear-gradient(125deg, #083c86, #0a58b8);
+  background-color: #083c86;
   box-shadow: 0 8px 24px #0755a81a;
+}
+
+/* Keep the painted gradient out of Safari's link-preview background estimate. */
+.home-group-feature::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at top right, #1687ef44, transparent 65%), linear-gradient(125deg, #083c86, #0a58b8);
 }
 
 .home-group-feature-copy { min-width: 0; }
