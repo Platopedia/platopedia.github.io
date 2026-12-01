@@ -4,9 +4,7 @@
     filter         : invert( var(--filter-invert) ) !important;
     -webkit-filter : invert( var(--filter-invert) ) !important;
 }
-@media (prefers-reduced-motion: no-preference) {
-    #navbar-content.collapsing { transition: height .24s ease-out; }
-}
+#navbar-content.navbar-sliding { overflow: hidden; }
 </style>
 
 <a class="navbar-brand" href="/">
@@ -16,3 +14,47 @@
 <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar-content" aria-controls="#navbar-content" aria-expanded="false" aria-label="Toggle navigation">
     <span class="icon">&#xf0c9;</span>
 </button>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (!Element.prototype.animate) return;
+
+    const mobile = matchMedia("(max-width: 991.98px) and (prefers-reduced-motion: no-preference)");
+    const menu = document.getElementById("navbar-content");
+    const toggle = document.querySelector('[data-target="#navbar-content"]');
+    const page = document.querySelectorAll("body > .container, body > footer");
+    let sliding = false;
+
+    toggle.addEventListener("click", event => {
+        if (!mobile.matches || menu.classList.contains("collapsing")) return;
+        event.stopPropagation();
+        if (sliding) return;
+
+        const opening = !menu.classList.contains("show");
+        if (opening) menu.classList.add("show");
+        if (!opening && menu.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+        toggle.setAttribute("aria-expanded", String(opening));
+        toggle.classList.toggle("collapsed", !opening);
+        menu.inert = !opening;
+
+        // Set the layout once, then move the visible menu and page together.
+        sliding = true;
+        menu.classList.add("navbar-sliding");
+        const raised = `translateY(${-menu.offsetHeight}px)`;
+        const transform = opening ? [raised, "translateY(0)"] : ["translateY(0)", raised];
+        const animations = [...menu.children, ...page].map(element =>
+            element.animate({ transform }, { duration: 240, easing: "ease-out", fill: "both" }));
+
+        function finish() {
+            window.removeEventListener("resize", finish);
+            menu.classList.toggle("show", opening);
+            menu.classList.remove("navbar-sliding");
+            menu.inert = false;
+            for (const animation of animations) animation.cancel();
+            sliding = false;
+        }
+
+        window.addEventListener("resize", finish, { once: true });
+        animations[0].onfinish = finish;
+    });
+});
+</script>
