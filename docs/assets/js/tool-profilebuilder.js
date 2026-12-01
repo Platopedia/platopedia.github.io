@@ -144,6 +144,11 @@ var theme_ref =
         'light' : '/docs/assets/images/profilebuilder/chat/iap_greybubble_asset.png',
         'dark'  : '/docs/assets/images/profilebuilder/chat/iap_darkbubble_asset.png',
     },
+    'theme.chat_color.default' :
+    {
+        'light' : '#343A40',
+        'dark'  : '#CBC5BF',
+    },
 };
 
 function theme_val ( val, theme = util_theme )
@@ -842,7 +847,9 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     
     var bio_element = document.createElement( 'span' );
     bio_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_bio' );
-    if ( chat_color !== 'theme.chat_color.default' ) bio_element.style.color = chat_color;
+    var themed_chat = chat === 'theme.chat.default';
+    if ( themed_chat || chat_color !== 'theme.chat_color.default' )
+        bio_element.style.color = theme_val( chat_color, theme );
     bio_element.innerHTML = bio;
     
     var banner_deferred = $.Deferred( );
@@ -907,13 +914,31 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
             if ( render !== Tool_Profilebuilder_render ) return;
             canvas.replaceChildren( banner_element, frame_element, picture_element, compo_element, chat_element, bio_element );
 
+            var chat_update = 0;
             Tool_Profilebuilder_refresh_theme = function ( )
             {
                 if ( theme === util_theme ) return;
                 theme = util_theme;
                 if ( banner === 'theme.banner.default' ) banner_element.src = theme_val( banner );
-                if ( chat === 'theme.chat.default' )
-                    Tool_Profilebuilder_canvaschat( undefined, chat_element, chat, 900, 100 );
+                if ( ! themed_chat ) return;
+
+                var update = ++chat_update;
+                var source = theme_val( chat, theme );
+                if ( chat_element.dataset.chatSource === source ) return;
+
+                // Swap the bubble and its text color together once the new bubble is ready.
+                var next_chat = document.createElement( 'canvas' );
+                next_chat.id = chat_element.id;
+                var ready = $.Deferred( );
+                ready.done( function ( )
+                {
+                    if ( update !== chat_update || render !== Tool_Profilebuilder_render || ! next_chat.width ) return;
+
+                    chat_element.replaceWith( next_chat );
+                    chat_element = next_chat;
+                    bio_element.style.color = theme_val( chat_color, theme );
+                } );
+                Tool_Profilebuilder_canvaschat( ready, next_chat, source, 900, 100 );
             };
             Tool_Profilebuilder_refresh_theme( );
             
