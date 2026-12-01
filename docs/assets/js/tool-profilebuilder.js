@@ -810,6 +810,7 @@ function Tool_Profilebuilder ( deferred, ready )
     {
         if ( preview_theme === util_theme ) return;
         preview_theme = util_theme;
+        canvas_default.empty( );
         if ( modal_default.hasClass( 'show' ) ) refresh_editor_theme( );
         Tool_Profilebuilder_canvas.apply( null, Tool_Profilebuilder_preview_args );
     } );
@@ -834,13 +835,26 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     
     if ( canvas instanceof jQuery ) canvas = canvas.get( 0 );
     
-    var picture_deferred = $.Deferred( );
-    var picture_element = document.createElement( 'img' );
-    picture_element.id = 'tool_profilebuilder_canvas_default_element_picture';
-    picture_element.onerror = function ( ) { picture_deferred.resolve( ) };
-    picture_element.onload  = function ( ) { picture_deferred.resolve( ) };
-    picture_element.src = theme_val( picture, theme ) || 'data:,';
-    
+    var assets = [ ];
+
+    function preview_image ( name, src )
+    {
+        var image = document.createElement( 'img' );
+        image.id = 'tool_profilebuilder_canvas_default_element_' + name;
+        if ( src )
+        {
+            var ready = $.Deferred( );
+            assets.push( ready );
+            image.onload = image.onerror = function ( ) { ready.resolve( ); };
+            image.src = src;
+            if ( image.complete && image.naturalWidth ) ready.resolve( );
+        }
+        else image.style.display = 'none';
+        return image;
+    }
+
+    var picture_element = preview_image( 'picture', theme_val( picture, theme ) );
+
     var platoid_element = document.createElement( 'span' );
     platoid_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_platoid' );
     platoid_element.style.color = theme_val( platoidcolor, theme );
@@ -851,62 +865,32 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
     bio_element.style.color = theme_val( chat_color, theme );
     bio_element.innerHTML = bio;
     
-    var banner_deferred = $.Deferred( );
-    var banner_element = document.createElement( 'img' );
-    banner_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_banner' );
-    banner_element.onerror = function ( ) { banner_deferred.resolve( ) };
-    banner_element.onload  = function ( ) { banner_deferred.resolve( ) };
-    banner_element.src = theme_val( banner, theme ) || 'data:,';
-    
-    var frame_deferred = $.Deferred( );
-    var frame_element = document.createElement( 'img' );
-    if ( typeof frame === 'undefined' ) frame_element.style.display = 'none';
-    frame_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_frame' );
+    var banner_element = preview_image( 'banner', theme_val( banner, theme ) );
+    var frame_element = preview_image( 'frame', frame );
     frame_element.setAttribute( 'class', frame_layer );
-    frame_element.onerror = function ( ) { frame_deferred.resolve( ) };
-    frame_element.onload  = function ( ) { frame_deferred.resolve( ) };
-    frame_element.src = frame || 'data:,';
-    
+
     var chat_deferred = $.Deferred( );
+    assets.push( chat_deferred );
     var chat_element = document.createElement( 'canvas' );
     chat_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_chat' );
     Tool_Profilebuilder_canvaschat( chat_deferred, chat_element, chat, 900, 100 );
-    
-    var chatbadge_deferred = $.Deferred( );
-    var chatbadge_element = document.createElement( 'img' );
-    if ( typeof chatbadge === 'undefined' ) chatbadge_element.style.display = 'none';
-    chatbadge_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_chatbadge' );
-    chatbadge_element.onerror = function ( ) { chatbadge_deferred.resolve( ) };
-    chatbadge_element.onload  = function ( ) { chatbadge_deferred.resolve( ) };
-    chatbadge_element.src = chatbadge || 'data:,';
-    
-    var badge_deferred = $.Deferred( );
-    var badge_element = document.createElement( 'img' );
-    if ( typeof badge === 'undefined' ) badge_element.style.display = 'none';
-    badge_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_badge' );
-    badge_element.onerror = function ( ) { badge_deferred.resolve( ) };
-    badge_element.onload  = function ( ) { badge_deferred.resolve( ) };
-    badge_element.src = badge || 'data:,';
-    
+
+    var chatbadge_element = preview_image( 'chatbadge', chatbadge );
+    var badge_element = preview_image( 'badge', badge );
+
     var compo_element = document.createElement( 'div' );
     compo_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_compo' );
     compo_element.append( platoid_element );
 
-    var starbadge_deferred = $.Deferred( );
     if ( starbadge_n > 0 && starbadge )
     {
-        var starbadge_element = document.createElement( 'img' );
-        starbadge_element.setAttribute( 'id', 'tool_profilebuilder_canvas_default_element_starbadge' );
-        starbadge_element.onerror = function ( ) { starbadge_deferred.resolve( ) };
-        starbadge_element.onload  = function ( ) { starbadge_deferred.resolve( ) };
-        starbadge_element.src = starbadge;
+        var starbadge_element = preview_image( 'starbadge', starbadge );
         for ( var n = 0; n < starbadge_n; n++ ) { compo_element.append( starbadge_element.cloneNode( true ) ) }
     }
-    else starbadge_deferred.resolve( );
     compo_element.append( badge_element );
     compo_element.append( chatbadge_element );
     
-    $.when( picture_deferred, banner_deferred, frame_deferred, chat_deferred, chatbadge_deferred, badge_deferred, starbadge_deferred ).then
+    $.when.apply( null, assets ).done
     (
         function ( )
         {
@@ -920,11 +904,18 @@ function Tool_Profilebuilder_canvas ( deferred, canvas, picture, platoid, platoi
 
 function Tool_Profilebuilder_canvaschat ( deferred, canvas, chat, repeat_x, repeat_y )
 {
-    chat = theme_val( chat ) || 'data:,';
+    chat = theme_val( chat ) || '';
 
     if ( canvas instanceof jQuery ) canvas = canvas.get( 0 );
 
     canvas.dataset.chatSource = chat;
+    if ( ! chat )
+    {
+        canvas.width = canvas.height = 0;
+        if ( deferred ) deferred.resolve( );
+        return;
+    }
+
     var image = document.createElement( 'img' );
     image.onerror = function ( )
     {
@@ -933,6 +924,7 @@ function Tool_Profilebuilder_canvaschat ( deferred, canvas, chat, repeat_x, repe
     };
     image.onload = function ( )
     {
+        image.onload = null;
         if ( canvas.dataset.chatSource !== chat ) return;
 
         var width = image.naturalWidth - 2;
@@ -963,6 +955,7 @@ function Tool_Profilebuilder_canvaschat ( deferred, canvas, chat, repeat_x, repe
         if ( deferred ) deferred.resolve( );
     };
     image.src = chat;
+    if ( image.complete && image.naturalWidth ) image.onload( );
 }
 
 /* ////////////////////////////////////////////////// */
