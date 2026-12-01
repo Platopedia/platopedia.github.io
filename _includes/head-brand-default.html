@@ -4,7 +4,7 @@
     filter         : invert( var(--filter-invert) ) !important;
     -webkit-filter : invert( var(--filter-invert) ) !important;
 }
-#navbar-content.navbar-sliding { overflow: hidden; }
+.navbar-sliding #navbar-content { overflow: hidden; }
 </style>
 
 <a class="navbar-brand" href="/">
@@ -19,6 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!Element.prototype.animate) return;
 
     const mobile = matchMedia("(max-width: 991.98px) and (prefers-reduced-motion: no-preference)");
+    const root = document.documentElement;
     const menu = document.getElementById("navbar-content");
     const toggle = document.querySelector('[data-target="#navbar-content"]');
     const page = document.querySelectorAll("body > .container, body > footer");
@@ -38,8 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Set the layout once, then move the visible menu and page together.
         sliding = true;
-        menu.classList.add("navbar-sliding");
-        const raised = `translateY(${-menu.offsetHeight}px)`;
+        const height = menu.offsetHeight;
+        root.style.setProperty("--navbar-slide-height", `${height}px`);
+        root.classList.add("navbar-sliding");
+        const raised = `translateY(${-height}px)`;
         const transform = opening ? [raised, "translateY(0)"] : ["translateY(0)", raised];
         const animations = [...menu.children, ...page].map(element =>
             element.animate({ transform }, { duration: 240, easing: "ease-out", fill: "both" }));
@@ -47,7 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
         function finish() {
             window.removeEventListener("resize", finish);
             menu.classList.toggle("show", opening);
-            menu.classList.remove("navbar-sliding");
+            root.classList.remove("navbar-sliding");
+            root.style.removeProperty("--navbar-slide-height");
             menu.inert = false;
             for (const animation of animations) animation.cancel();
             sliding = false;

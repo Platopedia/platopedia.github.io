@@ -10,6 +10,14 @@ body,
     flex-direction : column;
 }
 
+/* Keep the iframe tall enough while it moves through the viewport. */
+html.navbar-sliding { overflow: hidden; }
+html.navbar-sliding body
+{
+    height      : calc(100% + var(--navbar-slide-height));
+    flex-shrink : 0;
+}
+
 footer
 {
     height      : 0px;
