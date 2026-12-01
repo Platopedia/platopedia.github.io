@@ -23,12 +23,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const menu = document.getElementById("navbar-content");
     const toggle = document.querySelector('[data-target="#navbar-content"]');
     const page = document.querySelectorAll("body > .container, body > footer");
-    let sliding = false;
 
     toggle.addEventListener("click", event => {
         if (!mobile.matches || menu.classList.contains("collapsing")) return;
         event.stopPropagation();
-        if (sliding) return;
+        if (root.classList.contains("navbar-sliding")) return;
 
         const opening = !menu.classList.contains("show");
         if (opening) menu.classList.add("show");
@@ -38,7 +37,6 @@ document.addEventListener("DOMContentLoaded", () => {
         menu.inert = !opening;
 
         // Set the layout once, then move the visible menu and page together.
-        sliding = true;
         const height = menu.offsetHeight;
         root.style.setProperty("--navbar-slide-height", `${height}px`);
         root.classList.add("navbar-sliding");
@@ -54,7 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
             root.style.removeProperty("--navbar-slide-height");
             menu.inert = false;
             for (const animation of animations) animation.cancel();
-            sliding = false;
         }
 
         window.addEventListener("resize", finish, { once: true });
