@@ -12,7 +12,7 @@ layout: default
 <script type="text/javascript" src="/docs/assets/js/bootstrapselect.min.js"></script>
 <script type="text/javascript" src="/docs/assets/js/util-cropper.js?v=20261201.1"></script>
 <script type="text/javascript" src="/docs/assets/js/util-element.js"></script>
-<script type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261201.5"></script>
+<script type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261201.7"></script>
 
 <ul class="nav nav-pills nav-justified nav-heading">
     <li class="nav-item">
@@ -29,6 +29,10 @@ layout: default
     </a>
     <span>{{ page.heading }}</span>
 </h1>
+
+<p id="profilebuilder-loading" class="text-center mt-3" role="status">
+    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">Loading Profile Builder</span>
+</p>
 
 <div class="content d-none loaded-b">
     {{ content }}

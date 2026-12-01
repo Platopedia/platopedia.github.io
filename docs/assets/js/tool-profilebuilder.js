@@ -7,11 +7,11 @@ $( document ).ready
     function ( )
     {
         var deferred = $.Deferred( );
-        $.when( deferred ).then( function ( ) { $( '.loaded-b' ).attr( 'style', 'display:block !important' ) } );
-        $( '#tool_profilebuilder_canvas_default' ).html(
-            '<div class="h-100 d-flex align-items-center justify-content-center" role="status">' +
-            '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span class="sr-only">Loading profile preview</span></div>'
-        );
+        deferred.done( function ( )
+        {
+            $( '#profilebuilder-loading' ).remove( );
+            $( '.loaded-b' ).removeClass( 'd-none' );
+        } );
         Tool_Profilebuilder( deferred );
         
         $( '[data-toggle="tooltip"]' ).tooltip
@@ -35,7 +35,7 @@ $( document ).ready
                 whiteList : $.extend( {}, whitelist, { img : whitelist.img.concat( 'loading' ) } ),
             } );
             requestAnimationFrame( function ( ) {
-                setTimeout( function ( ) { Tool_Profilebuilder_catalog( url ).catch( function ( ) {} ); }, 0 );
+                setTimeout( function ( ) { Tool_Profilebuilder_prepare_pickers( form, url ); }, 0 );
             } );
         }
         else setTimeout( function ( ) { form.find( '.is-selectpicker' ).selectpicker( ); }, 200 );
@@ -63,10 +63,28 @@ function Tool_Profilebuilder_catalog ( url )
     return profile_catalog_request;
 }
 
+function Tool_Profilebuilder_prepare_pickers ( form, url )
+{
+    Tool_Profilebuilder_catalog( url ).then( function ( catalog )
+    {
+        var pickers = form.find( '[data-picker]' ).toArray( );
+        var schedule = window.requestIdleCallback
+            ? window.requestIdleCallback.bind( window )
+            : function ( prepare ) { setTimeout( prepare, 32 ); };
+
+        function prepare_next ( )
+        {
+            Tool_Profilebuilder_fill_picker( pickers.shift( ), catalog );
+            if ( pickers.length ) schedule( prepare_next );
+        }
+
+        if ( pickers.length ) schedule( prepare_next );
+    }, function ( ) {} );
+}
+
 async function Tool_Profilebuilder_picker ( select )
 {
-    var kind = select.dataset.picker;
-    if ( ! kind ) return true;
+    if ( ! select.dataset.picker ) return true;
 
     var menu = $( select );
     var status = select.options[1] || new Option( 'Loading choices' );
@@ -75,22 +93,21 @@ async function Tool_Profilebuilder_picker ( select )
     if ( ! status.parentNode ) select.add( status );
     menu.selectpicker( 'refresh' );
 
-    var catalog;
-    try
-    {
-        catalog = await Tool_Profilebuilder_catalog( select.form.dataset.profileCatalog );
-        if ( ! Array.isArray( catalog[kind] ) ) throw new Error( 'Profile choices missing' );
-    }
-    catch ( error )
-    {
-        profile_catalog_request = null;
-        status.text = 'Could not load choices. Reopen to retry.';
-        delete status.dataset.content;
-        menu.selectpicker( 'refresh' );
-        return false;
-    }
+    var catalog = await Tool_Profilebuilder_catalog( select.form.dataset.profileCatalog ).catch( function ( ) {} );
+    if ( Tool_Profilebuilder_fill_picker( select, catalog ) ) return true;
 
-    if ( ! select.dataset.picker ) return true;
+    profile_catalog_request = null;
+    status.text = 'Could not load choices. Reopen to retry.';
+    delete status.dataset.content;
+    menu.selectpicker( 'refresh' );
+    return false;
+}
+
+function Tool_Profilebuilder_fill_picker ( select, catalog )
+{
+    var kind = select.dataset.picker;
+    if ( ! kind ) return true;
+    if ( ! catalog || ! Array.isArray( catalog[kind] ) ) return false;
 
     var fragment = document.createDocumentFragment( );
     var label = document.createElement( 'span' );
@@ -133,9 +150,10 @@ async function Tool_Profilebuilder_picker ( select )
         fragment.append( option );
     }
 
-    status.remove( );
+    if ( select.options[1] ) select.options[1].remove( );
     select.append( fragment );
     delete select.dataset.picker;
+    var menu = $( select );
     menu.selectpicker( 'refresh' );
     var search = menu.parent( ).find( '.bs-searchbox input' );
     if ( search.val( ) ) search.trigger( 'input' );
@@ -853,12 +871,6 @@ function Tool_Profilebuilder ( deferred )
     
     $( document ).on( 'util_theme_out', cb_util_theme_out );
   //if ( theme_init !== theme_curr ) cb_util_theme_out( );
-    
-    //
-    
-    if ( typeof deferred !== 'undefined' ) deferred.resolve( );
-    
-    //
     
     return that;
 }
