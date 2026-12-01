@@ -5,7 +5,7 @@ heading: Welcome to Platopedia
 description: Plato news, items, profiles, groups, concepts, and more
 ---
 
-<link rel="stylesheet" href="/docs/assets/css/home-bulletins.css?v=20261201.4">
+<link rel="stylesheet" href="/docs/assets/css/home-bulletins.css?v=20261201.5">
 
 {% include index-intro.html %}
 
@@ -30,12 +30,12 @@ description: Plato news, items, profiles, groups, concepts, and more
             </p>
         </div>-->
         <div class="col-sm-12 col-md-8 home-group-feature-column">
-            <div class="home-group-feature">
+            <a class="home-group-feature" href="/groups/" aria-labelledby="home-group-feed-title" aria-describedby="home-group-feed-description">
                 <div class="home-group-feature-copy">
                     <span class="home-group-feature-new">New on Platopedia</span>
                     <h3 id="home-group-feed-title">Group Feed</h3>
                     <p id="home-group-feed-description">Find your people on Plato. Discover groups and follow their latest updates.</p>
-                    <a class="home-group-feature-cta" href="/groups/">Explore the Group Feed <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+                    <span class="home-group-feature-cta">Explore the Group Feed <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
                 </div>
                 <svg class="home-group-feature-art" viewBox="0 0 300 246" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
                     <rect x="41" y="23" width="232" height="181" rx="18" fill="#a8d6ff" opacity=".18" transform="rotate(8 157 113)"/>
@@ -58,7 +58,7 @@ description: Plato news, items, profiles, groups, concepts, and more
                     <rect x="81" y="179" width="119" height="5" rx="2.5" fill="#e7f3ff"/>
                     <rect x="81" y="192" width="147" height="4" rx="2" fill="#9dbddd" opacity=".65"/>
                 </svg>
-            </div>
+            </a>
         </div>
         <!-- Arcade and Artrade bulletin cards retained for later.
         <div class="colb col-sm-12 col-md-4 text-center">
@@ -99,12 +99,7 @@ description: Plato news, items, profiles, groups, concepts, and more
             </p>
         </div>
     </div>
-</div>
-<script>
-    // Enable Safari's native :active state for this link.
-    document.querySelector(".home-group-feature-cta").addEventListener("touchstart", () => {}, { passive: true });
-</script>
-<div class="linebreak"></div>
+</div><div class="linebreak"></div>
 <div class="content-rowcol">
     <div class="head">
         <h2>
