@@ -106,7 +106,6 @@ function Util_Cropper ( param )
     
     that.datanull = function ( )
     {
-        if ( ! that.objready ) return false; // _util_warn( 'cannot datanull: obj not ready' );
         data        = null;
         cropboxdata = null;
         canvasdata  = null;
@@ -193,7 +192,8 @@ function Util_Cropper ( param )
         if ( ! that.objready ) return false; // _util_warn( 'cannot canvascirc: obj not ready' );
         
         var canvas = that.canvasquad.apply( null, arguments );
-        
+        if ( ! canvas ) return false;
+
         var width  = canvas.width;
         var height = canvas.height;
         

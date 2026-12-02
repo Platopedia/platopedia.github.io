@@ -186,15 +186,26 @@ function Tool_Profilebuilder ( deferred )
 
     var apply_button = $( '#tool_profilebuilder_form_default_button_apply' ).prop( 'disabled', true );
     var apply_loader = apply_button.find( '.loader' );
-    var picture_loaded = false;
+    var editor_shown = false;
 
     var cropper_default = Util_Cropper
     (
         {
             'element' : $( '#tool_profilebuilder_form_default_field_picture_media_preview img' ),
-            'init'    : function ( ) { apply_button.prop( 'disabled', ! picture_loaded ); },
+            'init'    : function ( ) { if ( editor_shown ) apply_button.prop( 'disabled', false ); },
         }
     );
+
+    function create_cropper ( )
+    {
+        var image = cropper_default.element.get( 0 );
+        if ( editor_shown && image.complete && image.naturalWidth ) cropper_default.create( );
+    }
+
+    function show_apply_spinner ( show )
+    {
+        apply_loader.toggleClass( 'd-inline-flex', show ).toggleClass( 'd-none', ! show );
+    }
     
     // canvas
     
@@ -228,7 +239,8 @@ function Tool_Profilebuilder ( deferred )
         'shown.bs.modal',
         function ( event )
         {
-            cropper_default.create( );
+            editor_shown = true;
+            create_cropper( );
         }
     );
     
@@ -239,10 +251,15 @@ function Tool_Profilebuilder ( deferred )
         {
             cropper_default.datacurr( );
             cropper_default.destroy( );
-            apply_button.prop( 'disabled', true );
-            apply_loader.addClass( 'd-none' );
+            show_apply_spinner( false );
         }
     );
+
+    modal_default.on( 'hide.bs.modal', function ( )
+    {
+        editor_shown = false;
+        apply_button.prop( 'disabled', true );
+    } );
     
     // form picture
     
@@ -361,17 +378,11 @@ function Tool_Profilebuilder ( deferred )
             {
                 'loading' : function ( )
                 {
-                    picture_loaded = false;
                     apply_button.prop( 'disabled', true );
-                },
-                'loaded' : function ( )
-                {
-                    picture_loaded = true;
-                    if ( ! cropper_default.obj ) return;
                     cropper_default.datanull( );
                     cropper_default.destroy( );
-                    cropper_default.create( );
                 },
+                'loaded' : create_cropper,
                 'errored' : function ( )
                 {
                     form_default_field_picture_input_default.element.addClass( 'is-invalid' );
@@ -718,7 +729,7 @@ function Tool_Profilebuilder ( deferred )
             {
                 'click' : function ( )
                 {
-                    if ( apply_button.prop( 'disabled' ) ) return;
+                    if ( apply_button.prop( 'disabled' ) || apply_loader.hasClass( 'd-inline-flex' ) ) return;
                     
                     _util_popup_null
                     (
@@ -739,14 +750,19 @@ function Tool_Profilebuilder ( deferred )
                                 return;
                             }
                             
-                            apply_loader.removeClass( 'd-none' );
-                            
+                            var cropper = cropper_default.obj;
+                            show_apply_spinner( true );
+
                             setTimeout
                             (
                                 function ( )
                                 {
-                                    apply_loader.addClass( 'd-none' );
-                                    if ( apply_button.prop( 'disabled' ) ) return;
+                                    if ( ! editor_shown || cropper_default.obj !== cropper )
+                                    {
+                                        show_apply_spinner( false );
+                                        return;
+                                    }
+
                                     var picture = picture_source;
                                     if ( picture === default_picture )
                                     {
@@ -759,7 +775,11 @@ function Tool_Profilebuilder ( deferred )
                                     if ( picture !== default_picture )
                                     {
                                         var picture_element = cropper_default.canvascirc( 1000, 1000 );
-                                        if ( ! picture_element ) return;
+                                        if ( ! picture_element )
+                                        {
+                                            show_apply_spinner( false );
+                                            return;
+                                        }
                                         picture = picture_element.toDataURL( 'image/png' );
                                     }
                                     
