@@ -144,6 +144,11 @@ i.p
     }
 }
 
+.tool-items-results
+{
+    contain : layout;
+}
+
 #tool_items_form_filter label
 {
     padding-top    : .310rem;

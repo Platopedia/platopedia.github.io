@@ -157,7 +157,7 @@ function Tool_Items ( deferred, rows )
     (
         {
             'element'     : table_default,
-            'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'row'<'col-sm-12 tool-items-results'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
             'def'         : columns,
             'options'     : rows ? {
                 data : rows,

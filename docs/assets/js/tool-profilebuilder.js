@@ -810,7 +810,6 @@ function Tool_Profilebuilder ( deferred, ready )
     {
         if ( preview_theme === util_theme ) return;
         preview_theme = util_theme;
-        canvas_default.empty( );
         if ( modal_default.hasClass( 'show' ) ) refresh_editor_theme( );
         Tool_Profilebuilder_canvas.apply( null, Tool_Profilebuilder_preview_args );
     } );
