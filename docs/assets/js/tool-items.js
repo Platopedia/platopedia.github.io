@@ -157,7 +157,7 @@ function Tool_Items ( deferred, rows )
     (
         {
             'element'     : table_default,
-            'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'row'<'col-sm-12 tool-items-results'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'tool-items-results'<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>>",
             'def'         : columns,
             'options'     : rows ? {
                 data : rows,
@@ -240,9 +240,9 @@ function Tool_Items_filter ( datatable )
                     <input id="tool_items_form_filter_field_query" class="form-control form-control-sm" type="search" autocomplete="off">\
                 </div>\
                 <div class="form-group">\
-                    <p id="tool_items_form_filter_collap_other_button_open" class="collapsed" data-toggle="collapse" data-target="#tool_items_form_filter_collap_other" aria-expanded="false" aria-controls="tool_items_form_filter_collap_other">\
+                    <button type="button" id="tool_items_form_filter_collap_other_button_open" class="collapsed" data-toggle="collapse" data-target="#tool_items_form_filter_collap_other" aria-expanded="false" aria-controls="tool_items_form_filter_collap_other">\
                         <i class="fa" data-icon-o="&#xf068;" data-icon-c="&#xf067;"></i> Additional Filters\
-                    </p>\
+                    </button>\
                 </div>\
                 <div id="tool_items_form_filter_collap_other" class="collapse">\
                     <div class="form-group row">\
@@ -262,6 +262,8 @@ function Tool_Items_filter ( datatable )
         '
     );
     
+    Tool_Items_filter_slide( );
+
     // field query
     
     var field_query = $( '#tool_items_form_filter_field_query' );
@@ -461,6 +463,56 @@ function Tool_Items_filter ( datatable )
     return true;
 }
 
+function Tool_Items_filter_slide ( )
+{
+    if ( ! Element.prototype.animate ) return;
+
+    var toggle = document.getElementById( 'tool_items_form_filter_collap_other_button_open' );
+    var panel = document.getElementById( 'tool_items_form_filter_collap_other' );
+    var results = document.querySelector( '#tool_items_table_default_wrapper .tool-items-results' );
+    var footer = document.querySelector( 'body > footer' );
+    var reduced_motion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+
+    toggle.addEventListener( 'click', function ( event )
+    {
+        if ( panel.classList.contains( 'tool-items-filter-sliding' ) )
+        {
+            event.stopPropagation( );
+            return;
+        }
+        if ( reduced_motion.matches || panel.classList.contains( 'collapsing' ) ) return;
+        event.stopPropagation( );
+
+        var opening = ! panel.classList.contains( 'show' );
+        if ( ! opening && panel.contains( document.activeElement ) ) toggle.focus( { preventScroll : true } );
+        toggle.classList.toggle( 'collapsed', ! opening );
+        toggle.setAttribute( 'aria-expanded', String( opening ) );
+        panel.inert = ! opening;
+
+        // Measure both layouts, then move the visible content with transforms.
+        panel.classList.remove( 'show' );
+        var closed_top = results.offsetTop;
+        panel.classList.add( 'show', 'tool-items-filter-sliding' );
+        var raised = 'translateY(' + ( closed_top - results.offsetTop ) + 'px)';
+        var transform = opening ? [ raised, 'translateY(0)' ] : [ 'translateY(0)', raised ];
+        var nodes = [ ...panel.children, results ];
+        if ( footer ) nodes.push( footer );
+        var animations = nodes.map( node => node.animate( { transform }, { duration : 240, easing : 'ease-out', fill : 'both' } ) );
+
+        function finish ( )
+        {
+            window.removeEventListener( 'resize', finish );
+            panel.classList.toggle( 'show', opening );
+            panel.classList.remove( 'tool-items-filter-sliding' );
+            panel.inert = false;
+            animations.forEach( animation => animation.cancel( ) );
+        }
+
+        window.addEventListener( 'resize', finish, { once : true } );
+        animations[0].onfinish = finish;
+    } );
+}
+
 function Tool_Items_query ( datatable )
 {
     if ( jQuery.isEmptyObject( query ) ) return;
@@ -522,10 +574,8 @@ function Tool_Items_query ( datatable )
     
     if ( collap_other )
     {
-      //$( '#tool_items_form_filter_collap_other' ).collapse( 'show' );
-        
-        $( '#tool_items_form_filter_collap_other_button_open' ).attr( 'class', '' ).attr( 'aria-expanded', 'true' );
-        $( '#tool_items_form_filter_collap_other'             ).attr( 'class', 'collapse show' );
+        $( '#tool_items_form_filter_collap_other_button_open' ).removeClass( 'collapsed' ).attr( 'aria-expanded', 'true' );
+        $( '#tool_items_form_filter_collap_other' ).addClass( 'show' );
     }
     
     /*

@@ -144,11 +144,6 @@ i.p
     }
 }
 
-.tool-items-results
-{
-    contain : layout;
-}
-
 #tool_items_form_filter label
 {
     padding-top    : .310rem;
@@ -168,6 +163,14 @@ i.p
     padding     : 15px 40px 15px 40px;
     font-weight : normal;
     z-index     : 1;
+    border      : 0;
+    background  : none;
+    color       : inherit;
+}
+
+#tool_items_form_filter_collap_other.tool-items-filter-sliding
+{
+    clip-path : inset(0 -15px);
 }
 
 #tool_items_form_filter_field_query
