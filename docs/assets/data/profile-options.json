@@ -6536,7 +6536,7 @@
     ["Office Dog: Thinking*","badges/iap_badge_officedog_thinking.webp","Office Dog: Thinking","badges/iap_badge_officedog_thinking_54x54.webp","",""],
     ["Office Dog: Vacation Mode*","badges/iap_badge_officedog_vacationmode.webp","Office Dog: Vacation Mode","badges/iap_badge_officedog_vacationmode_54x54.webp","",""],
     ["Office Dog: WFH*","badges/iap_badge_officedog_wfh.webp","Office Dog: WFH","badges/iap_badge_officedog_wfh_54x54.webp","",""],
-    ["OG Gold Star","iap_badge_vipstar2.webp","OG Gold Star","iap_badge_vipstar2_54x54.webp","",""],
+    ["OG Gold Star","badges/iap_badge_oggoldstar.webp","OG Gold Star","badges/iap_badge_oggoldstar_54x54.webp","",""],
     ["Oh Yeah!!*","iap_badge_ohyeah.webp","Oh Yeah!!","iap_badge_ohyeah_54x54.webp","",""],
     ["Ojoubini: Box*","badges/iap_badge_ojoubini_box.webp","Ojoubini: Box","badges/iap_badge_ojoubini_box_54x54.webp","",""],
     ["Ojoubini: Brush*","badges/iap_badge_ojoubini_brush.webp","Ojoubini: Brush","badges/iap_badge_ojoubini_brush_54x54.webp","",""],
@@ -8246,7 +8246,7 @@
     ["Zzzzz...*","iap_badge_zzzzz.webp","Zzzzz...","iap_badge_zzzzz_54x54.webp","",""]
   ],
   "starskin": [
-    ["Black Star","star_skins/iap_badge_blackstar_54x54.webp","Black Star","star_skins/iap_badge_blackstar_54x54.webp","",""],
-    ["OG Gold Star Skin","star_skins/iap_badge_oggoldstar_54x54.webp","OG Gold Star Skin","star_skins/iap_badge_oggoldstar_54x54.webp","",""]
+    ["Black Star","star_skins/iap_badge_blackstar_54x54.webp","Black Star","star_skins/iap_badge_blackstar_54x54.webp","New",""],
+    ["OG Gold Star Skin","star_skins/iap_badge_oggoldstar_54x54.webp","OG Gold Star Skin","star_skins/iap_badge_oggoldstar_54x54.webp","New",""]
   ]
 }
