@@ -121,11 +121,29 @@ function Tool_Items ( rows, status )
     
     var table_default = $( '#tool_items_table_default' );
     
-  //table_default.on( 'draw.dt', function ( ) { _util_dump( filter ) } ); // preDraw.dt draw.dt search.dt
+    var focus_results = false;
+    table_default.on( 'page.dt', function ( )
+    {
+        focus_results = $( document.activeElement ).is( '#tool_items_table_default_paginate .page-link:focus-visible' );
+    } ).on( 'draw.dt', function ( )
+    {
+        $( '#tool_items_table_default_paginate .page-link' ).each( function ( )
+        {
+            var disabled = this.parentElement.classList.contains( 'disabled' );
+            $( this ).attr( { tabindex : disabled ? -1 : 0, 'aria-disabled' : disabled ? 'true' : null } );
+        } );
+
+        if ( ! focus_results ) return;
+        focus_results = false;
+        var target = this.querySelector( '.tool-items-name' ) || this.querySelector( 'thead th' );
+        target.focus( { preventScroll : true } );
+    } );
     
     // modal
     
     var modal_default = $( '#popup-item' );
+    modal_default.find( '.modal-button-left' ).attr( { 'aria-label' : 'Favorite', 'aria-pressed' : 'false' } );
+    modal_default.find( '.modal-button-right' ).attr( 'aria-label', 'Close' );
     
     // datatable
     
@@ -133,6 +151,9 @@ function Tool_Items ( rows, status )
         { targets : col.price, data : {
             _ : col.price + '.display', sort : col.price + '.@data-order',
             type : col.price + '.@data-order', filter : col.price + '.@data-filter',
+        } },
+        { targets : col.name, createdCell : function ( cell ) {
+            $( cell ).wrapInner( '<button type="button" aria-haspopup="dialog" class="tool-items-name d-block w-100 border-0 p-0 bg-transparent text-reset"></button>' );
         } },
         { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true },
         { targets : '_all', visible : false, searchable : false },
@@ -162,6 +183,15 @@ function Tool_Items ( rows, status )
             
             'callbackrowclick' : function ( datatable, row )
             {
+                var button = row.node( ).querySelector( '.tool-items-name' );
+                if ( button && button === document.activeElement )
+                    modal_default.one( 'hidden.bs.modal', function ( )
+                    {
+                        var target = button.isConnected ? button : table_default.find( '.tool-items-name' ).get( 0 ) ||
+                            document.getElementById( 'tool_items_form_filter_field_query' );
+                        target.focus( { preventScroll : true } );
+                    } );
+
                 Tool_Items_popup( datatable, row );
             },
             
@@ -710,10 +740,9 @@ function Tool_Items_popup ( datatable, row )
         'toggle.popup',
         function ( event )
         {
-            var element = $( this );
-            element.removeClass( 'is-off is-on' );
-            if ( typeof cache.ref.list[id] === 'undefined' ) element.addClass( 'is-off' );
-            else                                             element.addClass( 'is-on'  );
+            var favorite = typeof cache.ref.list[id] !== 'undefined';
+            $( this ).removeClass( 'is-off is-on' ).addClass( favorite ? 'is-on' : 'is-off' )
+                .attr( 'aria-pressed', String( favorite ) );
             if ( filter.list ) datatable.draw( 'full-hold' );
         }
     );

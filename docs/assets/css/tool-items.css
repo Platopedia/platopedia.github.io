@@ -36,6 +36,14 @@ td br
     margin-bottom : 0;
 }
 
+#tool_items_table_default_paginate .page-link:focus-visible,
+.tool-items-name:focus-visible,
+#popup-item .modal-header > button:focus-visible
+{
+    outline        : 2px solid var(--items-focus-color, currentColor);
+    outline-offset : -2px;
+}
+
 /*
 i.c:before
 {
@@ -76,6 +84,30 @@ i.p
     background-size     : 10px 10px;
     background-position : center;
     background-repeat   : no-repeat;
+}
+
+#popup-item .modal-header
+{
+    align-items : center;
+}
+
+#popup-item .modal-header > button
+{
+    --items-focus-color : var(--color-text);
+    display             : grid;
+    place-items         : center;
+    flex                : 0 0 44px;
+    height              : 44px;
+    margin              : 0;
+    padding             : 0;
+    border-radius       : 4px;
+    line-height         : 1;
+}
+
+#popup-item .modal-title
+{
+    overflow-wrap : anywhere;
+    padding-top   : 0 !important;
 }
 
 .modal .modal-button-left
@@ -124,23 +156,6 @@ i.p
     {
         white-space   : normal;
         overflow-wrap : anywhere;
-    }
-
-    #popup-item .modal-title
-    {
-        overflow-wrap : anywhere;
-    }
-
-    #popup-item .modal-button-left
-    {
-        margin-left  : 0;
-        padding-left : 0;
-    }
-
-    #popup-item .modal-button-right
-    {
-        margin-right  : 0;
-        padding-right : 0;
     }
 }
 
