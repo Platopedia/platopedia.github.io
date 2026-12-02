@@ -32,7 +32,6 @@ $( document ).ready( function ( )
             {
                 status.remove( );
                 $( '.loaded-b' ).removeClass( 'd-none' );
-                if ( window.location.hash === '#update' ) $( '#popup-update' ).modal( 'show' );
             } );
         } );
         // The default sanitizer lets thumbnails load as soon as the virtual rows are rendered.

@@ -8,6 +8,15 @@
 </ul>
 <script>
 (() => {
+    function cleanEmptyHash() {
+        if (!location.hash && location.href.endsWith('#') && !document.body.classList.contains('modal-open')) {
+            history.replaceState(history.state, '', location.pathname + location.search);
+        }
+    }
+
+    cleanEmptyHash();
+    window.addEventListener('hashchange', cleanEmptyHash);
+
     let previousLink, previousClick;
     document.getElementById('tool-page-nav').addEventListener('click', event => {
         const link = event.target.closest('.nav-link');
