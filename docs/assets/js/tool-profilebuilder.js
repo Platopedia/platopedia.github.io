@@ -650,7 +650,7 @@ function Tool_Profilebuilder ( deferred )
 
     // form reset
     
-    var form_default_button_reset = Util_Element_Button_Default
+    Util_Element_Button_Default
     (
         {
             'element'  : $( '#tool_profilebuilder_form_default_button_reset' ),
@@ -694,7 +694,7 @@ function Tool_Profilebuilder ( deferred )
     
     // form apply
     
-    var form_default_button_apply = Util_Element_Button_Default
+    Util_Element_Button_Default
     (
         {
             'element'  : $( '#tool_profilebuilder_form_default_button_apply' ),

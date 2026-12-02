@@ -62,7 +62,6 @@ var col = new Object( null );
 $.each( [ 'id', 'type', 'name', 'price', 'info', 'new', 'disc', 'rare', 'tour', 'rank', 'event' ], function ( idx, val ) { col[val] = idx } );
 
 var uri_image = function ( row, idx = 0 ) { return items[row.data( )[col.id]].med.images[idx].uri };
-var uri_audio = function ( row, idx = 0 ) { return items[row.data( )[col.id]].med.audios[idx].uri };
 
 var items;
 var preload = null;
@@ -599,7 +598,6 @@ function Tool_Items_popup ( datatable, row )
     var modal_button_left  = modal.find( '.modal-button-left'  );
   //var modal_button_right = modal.find( '.modal-button-right' );
     var modal_title        = modal.find( '.modal-title'        );
-    var modal_head         = modal.find( '.modal-header'       );
     var modal_body         = modal.find( '.modal-body'         );
     
   //var deferred = $.Deferred( );
@@ -744,39 +742,25 @@ function Tool_Items_popup ( datatable, row )
         }
     );
     
-    modal.on
-    (
-        'keyup.popup',
-        function ( event )
-        {
-            {
-                var op = event.key;
-                if ( op === '\\' ) modal_button_left.trigger( 'click.popup' );
-            }
-            
-            modal.focus( ); // quickfix
-        }
-    );
-    
     var row_prev = row.prev( );
     var row_next = row.next( );
-    
+
     modal.on
     (
         'keyup.popup',
         function ( event )
         {
-            if ( ! row.equal( row_prev, row_next ) )
-            {
-                var op = event.key;
-                if      ( op === 'ArrowLeft'  ) Tool_Items_popup( datatable, row_prev );
-                else if ( op === 'ArrowRight' ) Tool_Items_popup( datatable, row_next );
-            }
-            
-            modal.focus( ); // quickfix
+            var op = event.key;
+            if ( op === '\\' ) modal_button_left.trigger( 'click.popup' );
+            if ( op !== 'ArrowLeft' && op !== 'ArrowRight' ) return;
+
+            var target = op === 'ArrowLeft' ? row_prev : row_next;
+            if ( row.equal( target ) ) return;
+            Tool_Items_popup( datatable, target );
+            modal.focus( );
         }
     );
-    
+
     modal.on
     (
         'swiped.popup',
