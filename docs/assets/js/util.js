@@ -189,13 +189,7 @@ $( document ).ready
                         var modal = $( this );
                         var id    = modal.attr( 'id' );
                         var ref   = id;
-                        var hash  = '#';
-                        
-                        if ( hash )
-                        {
-                            if      ( id == 'popup-info'   ) hash += 'info';
-                          //else if ( id == 'popup-update' ) hash += 'update';
-                        }
+                        var hash  = id === 'popup-info' ? '#info' : '#';
                         
                         var cb_back = function ( ) { modal.modal( 'hide' ) };
                         
