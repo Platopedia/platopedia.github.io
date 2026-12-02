@@ -2,17 +2,8 @@
 layout: default
 ---
 
-{% if page.items_catalog %}
 <link rel="preload" href="{{ page.items_catalog }}" as="fetch" crossorigin="anonymous">
-{% endif %}
-<ul class="nav nav-pills nav-justified nav-heading">
-    <li class="nav-item">
-        <a class="nav-link active" href="/items">Items</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="/profilebuilder">Profile Builder</a>
-    </li>
-</ul>
+{% include tool-items-profile-nav.html active="items" %}
 
 <h1 class="position-relative mb-0">
     <a class="position-absolute" href="#" data-target="#popup-info" data-toggle="modal" style="left:15px">
@@ -36,7 +27,7 @@ layout: default
 <script defer type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/swiped-events/1.1.7/swiped-events.min.js" integrity="sha512-q2rGCiN6EL2X7aJwVzSD6E0GbpfcGSjipdpZ12lqArQfSMb/LTDXlSFZLrohrSanuRk2/oP96lb14NNgPCAZPw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script defer type="text/javascript" src="/docs/assets/js/util-datatable.js?v=20261201.1"></script>
 <script defer type="text/javascript" src="/docs/assets/js/util-cache.js"></script>
-<script defer type="text/javascript" src="/docs/assets/js/tool-items.js?v=20261202.2"></script>
+<script defer type="text/javascript" src="/docs/assets/js/tool-items.js?v=20261202.3"></script>
 <script defer type="text/javascript" src="/groups/artrade/assets/artrade-item-modal.js"></script>
 
 <div class="content d-none loaded-b">

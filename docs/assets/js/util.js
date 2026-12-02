@@ -174,13 +174,7 @@ $( document ).ready
 (
     function ( )
     {
-        var hash = window.location.hash.slice( 1 );
-        
-        if ( hash )
-        {
-            if      ( hash == 'info'   ) $( '#popup-info'   ).modal( 'show' );
-            else if ( hash == 'update' ) $( '#popup-update' ).modal( 'show' );
-        }
+        if ( window.location.hash === '#info' ) $( '#popup-info' ).modal( 'show' );
         
         $( document ).one
         (

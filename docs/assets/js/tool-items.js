@@ -8,20 +8,7 @@ $( document ).ready
     {
         var status = $( '#items-loading' );
         $( '#popup-info' ).insertAfter( status );
-        var deferred = $.Deferred( );
-        deferred.done( function ( )
-        {
-            status.remove( );
-            $( '.loaded-b' ).removeClass( 'd-none' );
-        } );
-        var table = $( '#tool_items_table_default' );
-        var url = table.attr( 'data-catalog' );
-        if ( ! url )
-        {
-            items = window.items;
-            Tool_Items( deferred );
-            return;
-        }
+        var url = $( '#tool_items_table_default' ).attr( 'data-catalog' );
 
         var spinner = status.html( );
         async function load_catalog ( )
@@ -48,7 +35,7 @@ $( document ).ready
             }
 
             items = catalog.media;
-            Tool_Items( deferred, catalog.rows );
+            Tool_Items( catalog.rows, status );
         }
         load_catalog( );
     }
@@ -128,9 +115,8 @@ var filter =
 
 /* ////////////////////////////////////////////////// */
 
-function Tool_Items ( deferred, rows )
+function Tool_Items ( rows, status )
 {
-    var that = null;
     
     // table
     
@@ -145,25 +131,25 @@ function Tool_Items ( deferred, rows )
     // datatable
     
     var columns = [
+        { targets : col.price, data : {
+            _ : col.price + '.display', sort : col.price + '.@data-order',
+            type : col.price + '.@data-order', filter : col.price + '.@data-filter',
+        } },
         { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true },
         { targets : '_all', visible : false, searchable : false },
     ];
-    if ( rows ) columns.unshift( { targets : col.price, data : {
-        _ : col.price + '.display', sort : col.price + '.@data-order',
-        type : col.price + '.@data-order', filter : col.price + '.@data-filter',
-    } } );
 
-    var datatable_default = Util_Datatable
+    Util_Datatable
     (
         {
             'element'     : table_default,
             'dom'         : "<'row'<'#tool_items_dom_filter.col-sm-12'>><'tool-items-results'<'row'<'col-sm-12'tr>><'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>>",
             'def'         : columns,
-            'options'     : rows ? {
+            'options'     : {
                 data : rows,
                 deferRender : true,
                 rowId : function ( row ) { return 'id-' + row[col.id] },
-            } : null,
+            },
             'wordentries' : 'items',
             
             'init' : function ( datatable )
@@ -171,7 +157,8 @@ function Tool_Items ( deferred, rows )
                 Tool_Items_filter( datatable );
                 Tool_Items_query ( datatable );
                 
-                if ( typeof deferred !== 'undefined' ) deferred.resolve( );
+                status.remove( );
+                $( '.loaded-b' ).removeClass( 'd-none' );
             },
             
             'callbackrowclick' : function ( datatable, row )
@@ -206,9 +193,6 @@ function Tool_Items ( deferred, rows )
         }
     );
     
-    //
-    
-    return that;
 }
 
 function Tool_Items_filter ( datatable )

@@ -2,18 +2,9 @@
 layout: default
 ---
 
-{% if page.profile_catalog %}
 <link rel="preload" href="{{ page.profile_catalog }}" as="fetch" crossorigin="anonymous">
-{% endif %}
 
-<ul class="nav nav-pills nav-justified nav-heading">
-    <li class="nav-item">
-        <a class="nav-link" href="/items">Items</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link active" href="/profilebuilder">Profile Builder</a>
-    </li>
-</ul>
+{% include tool-items-profile-nav.html active="profilebuilder" %}
 
 <h1 class="position-relative mb-0">
     <a class="position-absolute" href="#" data-target="#popup-info" data-toggle="modal" style="left:15px">
@@ -36,7 +27,7 @@ layout: default
 <script defer type="text/javascript" src="/docs/assets/js/bootstrapselect.js?v=20261201.1"></script>
 <script defer type="text/javascript" src="/docs/assets/js/util-cropper.js?v=20261201.1"></script>
 <script defer type="text/javascript" src="/docs/assets/js/util-element.js"></script>
-<script defer type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261202.1"></script>
+<script defer type="text/javascript" src="/docs/assets/js/tool-profilebuilder.js?v=20261202.2"></script>
 
 <div class="content d-none loaded-b">
     {{ content }}

@@ -5,8 +5,7 @@
 $( document ).ready( function ( )
 {
     var preview = $.Deferred( );
-    var ready = $.Deferred( );
-    Tool_Profilebuilder( preview, ready );
+    Tool_Profilebuilder( preview );
 
     $( '[data-toggle="tooltip"]' ).tooltip( {
         container : $( '#popup-update' ),
@@ -33,19 +32,13 @@ $( document ).ready( function ( )
             {
                 status.remove( );
                 $( '.loaded-b' ).removeClass( 'd-none' );
-                ready.resolve( );
+                if ( window.location.hash === '#update' ) $( '#popup-update' ).modal( 'show' );
             } );
         } );
         // The default sanitizer lets thumbnails load as soon as the virtual rows are rendered.
         pickers.selectpicker( { lazyVirtualRows : true } );
         var star_skin = form.find( '[data-picker="starskin"]' );
         star_skin.siblings( '.dropdown-toggle' ).attr( 'aria-describedby', star_skin.attr( 'aria-labelledby' ) );
-    }
-
-    if ( ! url )
-    {
-        initialize_pickers( );
-        return;
     }
 
     async function load_catalog ( )
@@ -163,7 +156,7 @@ var Tool_Profilebuilder_preview_args;
 
 /* ////////////////////////////////////////////////// */
 
-function Tool_Profilebuilder ( deferred, ready )
+function Tool_Profilebuilder ( deferred )
 {
     var default_picture = 'theme.picture.default';
     var picture_source;
@@ -230,12 +223,8 @@ function Tool_Profilebuilder ( deferred, ready )
         'shown.bs.modal',
         function ( event )
         {
-            ready.done( function ( )
-            {
-                if ( ! modal_default.hasClass( 'show' ) ) return;
-                cropper_default.create( );
-                $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
-            } );
+            cropper_default.create( );
+            $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
         }
     );
     
@@ -655,8 +644,9 @@ function Tool_Profilebuilder ( deferred, ready )
         { element : $( '#tool_profilebuilder_form_default_field_starbadge_input_default' ) }
     );
     
-    var star_skin = $( '#tool_profilebuilder_form_default_field_starskin_input_default' );
-    var star_skin_menu = star_skin.length ? Util_Element_Input_Menu( { element : star_skin } ) : null;
+    var star_skin_menu = Util_Element_Input_Menu(
+        { element : $( '#tool_profilebuilder_form_default_field_starskin_input_default' ) }
+    );
 
     // form reset
     
@@ -684,7 +674,7 @@ function Tool_Profilebuilder ( deferred, ready )
                             form_default_field_chat_input_default        .reset( );
                             form_default_field_badge_input_default       .reset( );
                             form_default_field_starbadge_input_default   .reset( );
-                            if ( star_skin_menu ) star_skin_menu.reset( );
+                            star_skin_menu.reset( );
                             
                             var valid = Tool_Profilebuilder_valid
                             (
@@ -767,7 +757,7 @@ function Tool_Profilebuilder ( deferred, ready )
                                     var chat_color   = form_default_field_chat_input_default        .item( ).datab( 'chat-color' );
                                     var chatbadge    = form_default_field_chat_input_default        .item( ).datab( 'chatbadge' );
                                     var badge        = form_default_field_badge_input_default       .item( ).datab( 'badge' );
-                                    var starbadge    = ( star_skin_menu && star_skin_menu.value( ) ) ||
+                                    var starbadge    = star_skin_menu.value( ) ||
                                         form_default_field_starbadge_input_default.element.datab( 'starbadge' );
                                     var starbadge_n  = form_default_field_starbadge_input_default   .value( );
                                     

@@ -1,0 +1,26 @@
+<ul id="tool-page-nav" class="nav nav-pills nav-justified nav-heading">
+    <li class="nav-item">
+        <a class="nav-link{% if include.active == 'items' %} active{% endif %}" href="/items"{% if include.active == 'items' %} aria-current="page"{% endif %}>Items</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if include.active == 'profilebuilder' %} active{% endif %}" href="/profilebuilder"{% if include.active == 'profilebuilder' %} aria-current="page"{% endif %}>Profile Builder</a>
+    </li>
+</ul>
+<script>
+(() => {
+    let previousLink, previousClick;
+    document.getElementById('tool-page-nav').addEventListener('click', event => {
+        const link = event.target.closest('.nav-link');
+        if (!link || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+        if ((link.hasAttribute('aria-current') && !location.search && !location.hash) ||
+            (link === previousLink && event.timeStamp - previousClick < 500)) {
+            event.preventDefault();
+            return;
+        }
+
+        previousLink = link;
+        previousClick = event.timeStamp;
+    });
+})();
+</script>
