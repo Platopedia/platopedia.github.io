@@ -134,6 +134,9 @@ function Tool_Items ( rows, status )
             _ : col.price + '.display', sort : col.price + '.@data-order',
             type : col.price + '.@data-order', filter : col.price + '.@data-filter',
         } },
+        { targets : col.name, createdCell : function ( cell ) {
+            $( cell ).wrapInner( '<button type="button" aria-haspopup="dialog" class="tool-items-name d-block w-100 border-0 p-0 bg-transparent text-reset"></button>' );
+        } },
         { targets : [ col.type, col.name, col.price, col.info ], visible : true, searchable : true },
         { targets : '_all', visible : false, searchable : false },
     ];
@@ -162,6 +165,15 @@ function Tool_Items ( rows, status )
             
             'callbackrowclick' : function ( datatable, row )
             {
+                var button = row.node( ).querySelector( '.tool-items-name' );
+                if ( button && button === document.activeElement )
+                    modal_default.one( 'hidden.bs.modal', function ( )
+                    {
+                        var target = button.isConnected ? button : table_default.find( '.tool-items-name' ).get( 0 ) ||
+                            document.getElementById( 'tool_items_form_filter_field_query' );
+                        target.focus( { preventScroll : true } );
+                    } );
+
                 Tool_Items_popup( datatable, row );
             },
             

@@ -183,11 +183,16 @@ function Tool_Profilebuilder ( deferred )
     );
     
     // cropper
-    
+
+    var apply_button = $( '#tool_profilebuilder_form_default_button_apply' ).prop( 'disabled', true );
+    var apply_loader = apply_button.find( '.loader' );
+    var picture_loaded = false;
+
     var cropper_default = Util_Cropper
     (
         {
             'element' : $( '#tool_profilebuilder_form_default_field_picture_media_preview img' ),
+            'init'    : function ( ) { apply_button.prop( 'disabled', ! picture_loaded ); },
         }
     );
     
@@ -224,7 +229,6 @@ function Tool_Profilebuilder ( deferred )
         function ( event )
         {
             cropper_default.create( );
-            $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
         }
     );
     
@@ -235,8 +239,8 @@ function Tool_Profilebuilder ( deferred )
         {
             cropper_default.datacurr( );
             cropper_default.destroy( );
-            
-            $( '#tool_profilebuilder_form_default_button_apply .loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
+            apply_button.prop( 'disabled', true );
+            apply_loader.addClass( 'd-none' );
         }
     );
     
@@ -355,10 +359,22 @@ function Tool_Profilebuilder ( deferred )
             'element'  : $( '#tool_profilebuilder_form_default_field_picture_media_preview' ),
             'callback' :
             {
-                'loaded' : function ( event )
+                'loading' : function ( )
                 {
+                    picture_loaded = false;
+                    apply_button.prop( 'disabled', true );
+                },
+                'loaded' : function ( )
+                {
+                    picture_loaded = true;
+                    if ( ! cropper_default.obj ) return;
                     cropper_default.datanull( );
-                    cropper_default.destroycreate( );
+                    cropper_default.destroy( );
+                    cropper_default.create( );
+                },
+                'errored' : function ( )
+                {
+                    form_default_field_picture_input_default.element.addClass( 'is-invalid' );
                 },
             },
         }
@@ -697,13 +713,12 @@ function Tool_Profilebuilder ( deferred )
     Util_Element_Button_Default
     (
         {
-            'element'  : $( '#tool_profilebuilder_form_default_button_apply' ),
+            'element'  : apply_button,
             'callback' :
             {
-              //'init click' : function ( event )
-                'click' : function ( event )
+                'click' : function ( )
                 {
-                    var that = event.data.that;
+                    if ( apply_button.prop( 'disabled' ) ) return;
                     
                     _util_popup_null
                     (
@@ -724,13 +739,14 @@ function Tool_Profilebuilder ( deferred )
                                 return;
                             }
                             
-                            that.element.find( '.loader' ).removeClass( 'd-none' ).addClass( 'd-inline-flex' );
+                            apply_loader.removeClass( 'd-none' );
                             
                             setTimeout
                             (
                                 function ( )
                                 {
-                                    if ( ! cropper_default.objready ) return;
+                                    apply_loader.addClass( 'd-none' );
+                                    if ( apply_button.prop( 'disabled' ) ) return;
                                     var picture = picture_source;
                                     if ( picture === default_picture )
                                     {
@@ -779,9 +795,7 @@ function Tool_Profilebuilder ( deferred )
                                         starbadge,
                                         starbadge_n,
                                     );
-                                    
-                                  //that.element.find( '.loader' ).removeClass( 'd-inline-flex' ).addClass( 'd-none' );
-                                    
+
                                     modal_default.modal( 'hide' );
                                 },
                                 0
