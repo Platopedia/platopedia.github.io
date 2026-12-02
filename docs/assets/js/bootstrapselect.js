@@ -2787,8 +2787,8 @@
           activeLi,
           offset,
           updateScroll = false,
-          downOnTab = e.which === keyCodes.TAB && !isToggle && !that.options.selectOnTab,
-          isArrowKey = REGEXP_ARROW.test(e.which) || downOnTab,
+          closeOnTab = e.which === keyCodes.TAB && !that.options.selectOnTab,
+          isArrowKey = REGEXP_ARROW.test(e.which),
           scrollTop = that.$menuInner[0].scrollTop,
           isVirtual = that.isVirtual(),
           position0 = isVirtual === true ? that.selectpicker.view.position0 : 0;
@@ -2815,9 +2815,11 @@
         }
       }
 
-      if (e.which === keyCodes.ESCAPE && isActive) {
-        e.preventDefault();
+      if (isActive && (e.which === keyCodes.ESCAPE || closeOnTab)) {
+        // Let Tab continue from the toggle after the menu closes.
+        if (!closeOnTab) e.preventDefault();
         that.$button.trigger('click.bs.dropdown.data-api').trigger('focus');
+        return;
       }
 
       if (isArrowKey) { // if up or down
@@ -2838,7 +2840,7 @@
             index = that.selectpicker.view.canHighlight.slice(0, index + position0).lastIndexOf(true) - position0;
             if (index === -1) index = $items.length - 1;
           }
-        } else if (e.which === keyCodes.ARROW_DOWN || downOnTab) { // down
+        } else if (e.which === keyCodes.ARROW_DOWN) { // down
           index++;
           if (index + position0 >= that.selectpicker.view.canHighlight.length) index = 0;
 
@@ -2863,7 +2865,7 @@
 
             updateScroll = offset < scrollTop;
           }
-        } else if (e.which === keyCodes.ARROW_DOWN || downOnTab) { // down
+        } else if (e.which === keyCodes.ARROW_DOWN) { // down
           // scroll to top and highlight first option
           if (index === 0) {
             that.$menuInner[0].scrollTop = 0;
