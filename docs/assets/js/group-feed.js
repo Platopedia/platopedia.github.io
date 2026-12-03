@@ -951,6 +951,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     catalogError = false;
     const load = { controller: new AbortController(), startedAt: Date.now() };
     catalogLoad = load;
+    if (isFeed) keepCatalogRetry(find("sidebar-status"), false, true);
     const request = requestFeed(params, load.controller.signal);
     const requestId = feedRequestId;
     let superseded = false;
@@ -1845,7 +1846,6 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
           refresh.dataset.spinning = "true";
           refreshSpinTimeout = setTimeout(() => refresh.removeAttribute("data-spinning"), 800);
         }
-        if (retryCatalog) button.disabled = Boolean(catalogLoad);
         break;
       }
       case "retry-image":
