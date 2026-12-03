@@ -1240,7 +1240,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     }
   }
 
-  function sync(force = false, preservePages = false) {
+  function sync(force = false, preservePages = false, retryCatalog = false) {
     syncSelections();
     if (force) {
       retryImages(root, true);
@@ -1256,7 +1256,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     const isSaved = route.view === "saved";
     const key = isSaved ? "saved:" + route.region : timelineId(timelineParams());
     if (!force && activeLoad && activeKey === key) return;
-    let catalog = discoveryMode(force, preservePages);
+    let catalog = retryCatalog && !catalogLoad ? "all" : discoveryMode(force, preservePages);
     const emptySelection = isSaved ? !saved.size : route.view === "following" && !following.size;
     if (catalog === "summary" && emptySelection && !force && !preservePages && !regionLabels.length && !route.region) catalog = "0";
     const cached = isSaved ? savedView : timelines.get(key);
@@ -1639,7 +1639,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       }
     }
     if (!catalogCurrent() || !rows.length) {
-      const message = catalogError ? "Could not load groups. Reopen search to retry."
+      const message = catalogError ? "Could not load groups."
         : !catalogCurrent() ? "Loading groups…" : "No matching groups or loaded posts.";
       rows.push({ key: "empty", signature: message, create: () => el("p", "gf-caption", message) });
     }
@@ -1818,14 +1818,18 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       case "clear-group":
         navigate({ group: "" });
         break;
+      case "sidebar-groups":
       case "refresh": {
+        const retryCatalog = gfAction === "sidebar-groups";
+        if (retryCatalog) sidebarActive = true;
         const refresh = find("refresh");
         if (refresh) {
           clearTimeout(refreshSpinTimeout);
           refresh.dataset.spinning = "true";
           refreshSpinTimeout = setTimeout(() => refresh.removeAttribute("data-spinning"), 800);
         }
-        sync(true);
+        sync(true, false, retryCatalog);
+        if (retryCatalog) button.disabled = Boolean(catalogLoad);
         break;
       }
       case "retry-image":
@@ -1837,9 +1841,6 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
         break;
       case "search":
         searchDialog();
-        break;
-      case "sidebar-groups":
-        loadSidebar();
         break;
       case "group":
         if (group) {
