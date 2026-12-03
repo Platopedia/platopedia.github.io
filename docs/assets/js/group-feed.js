@@ -1242,22 +1242,23 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
 
   function sync(force = false, preservePages = false, retryCatalog = false) {
     syncSelections();
+    const isSaved = route.view === "saved";
+    const emptySelection = isSaved ? !saved.size : route.view === "following" && !following.size;
     if (force) {
       retryImages(root, true);
-      if (route.view !== "saved") savedView.loadedAt = 0;
+      if (!isSaved) savedView.loadedAt = 0;
     }
-    if (route.view === "directory") {
+    if (route.view === "directory" || (retryCatalog && emptySelection)) {
       activeLoad?.abort();
       activeLoad = null;
+      if (emptySelection) errorMessage = "";
       ensureCatalog(force);
       render();
       return;
     }
-    const isSaved = route.view === "saved";
     const key = isSaved ? "saved:" + route.region : timelineId(timelineParams());
     if (!force && activeLoad && activeKey === key) return;
     let catalog = retryCatalog && !catalogLoad ? "all" : discoveryMode(force, preservePages);
-    const emptySelection = isSaved ? !saved.size : route.view === "following" && !following.size;
     if (catalog === "summary" && emptySelection && !force && !preservePages && !regionLabels.length && !route.region) catalog = "0";
     const cached = isSaved ? savedView : timelines.get(key);
     if (cached && !isSaved) {
@@ -1822,13 +1823,13 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       case "refresh": {
         const retryCatalog = gfAction === "sidebar-groups";
         if (retryCatalog) sidebarActive = true;
+        sync(true, false, retryCatalog);
         const refresh = find("refresh");
-        if (refresh) {
+        if (refresh && (!retryCatalog || activeLoad)) {
           clearTimeout(refreshSpinTimeout);
           refresh.dataset.spinning = "true";
           refreshSpinTimeout = setTimeout(() => refresh.removeAttribute("data-spinning"), 800);
         }
-        sync(true, false, retryCatalog);
         if (retryCatalog) button.disabled = Boolean(catalogLoad);
         break;
       }
