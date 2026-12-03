@@ -8,16 +8,28 @@
 </ul>
 <script>
 (() => {
-    function cleanUnusedHash() {
-        const emptyHash = !location.hash && location.href.endsWith('#');
-        const oldUpdateHash = '{{ include.active }}' === 'profilebuilder' && location.hash === '#update';
-        if ((emptyHash || oldUpdateHash) && !document.body.classList.contains('modal-open')) {
-            history.replaceState(history.state, '', location.pathname + location.search);
-        }
+    function hasPageAnchor(anchor) {
+        return document.getElementById(anchor) || document.querySelector(`a[name="${CSS.escape(anchor)}"]`);
     }
 
-    cleanUnusedHash();
-    window.addEventListener('hashchange', cleanUnusedHash);
+    function cleanUnusedHash() {
+        if (!location.href.includes('#') || location.hash === '#info' ||
+            document.body.classList.contains('modal-open')) return;
+
+        let anchor = location.hash.slice(1);
+        if (anchor) {
+            if (hasPageAnchor(anchor)) return;
+            try { anchor = decodeURIComponent(anchor); } catch {}
+            if (anchor.toLowerCase() === 'top' || hasPageAnchor(anchor)) return;
+        }
+
+        history.replaceState(history.state, '', location.pathname + location.search);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        cleanUnusedHash();
+        window.addEventListener('hashchange', cleanUnusedHash);
+    }, { once: true });
 
     let previousLink, previousClick;
     document.getElementById('tool-page-nav').addEventListener('click', event => {
