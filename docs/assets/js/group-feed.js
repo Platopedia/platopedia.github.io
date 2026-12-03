@@ -735,6 +735,10 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     if (catalogError) directoryStatus.append(action("refresh", "Retry"));
   }
 
+  function hasEmptyPostSelection() {
+    return route.view === "following" && !following.size || route.view === "saved" && !saved.size;
+  }
+
   function filteredPosts() {
     const source = route.view === "saved" ? savedView.posts.filter((post) => saved.has(post.id)) : timeline.posts;
     return source.filter((post) => {
@@ -796,11 +800,14 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       return;
     }
     const posts = filteredPosts();
+    const emptySelection = hasEmptyPostSelection();
+    const loadingPosts = Boolean(activeLoad) && !emptySelection;
+    const postsError = emptySelection ? "" : errorMessage;
     const awaitingProfile = mode === "profile" && !groupForSlug(profileSlug);
     const postsHeader = find("posts-header");
     if (postsHeader) postsHeader.hidden = awaitingProfile;
     replaceKnownPosts(posts);
-    postsNode.setAttribute("aria-busy", String(Boolean(activeLoad)));
+    postsNode.setAttribute("aria-busy", String(loadingPosts));
     renderPosts(posts);
     reconcileDialog();
     retryImages();
@@ -820,9 +827,9 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       route.view === "saved" ? (!saved.size ? "Save a post to find it here again." : "No saved posts in this view.") :
       "No posts found.";
     const loadingMessage = awaitingProfile ? "Loading group profile…" : "Loading group posts…";
-    const message = errorMessage || (activeLoad ? (posts.length ? "" : loadingMessage) : posts.length ? "" : noPosts);
-    setStatus(status, message, Boolean(activeLoad) && !errorMessage && !awaitingProfile);
-    if (errorMessage) {
+    const message = postsError || (loadingPosts ? (posts.length ? "" : loadingMessage) : posts.length ? "" : noPosts);
+    setStatus(status, message, loadingPosts && !postsError && !awaitingProfile);
+    if (postsError) {
       const retry = action("refresh", "Retry");
       retry.disabled = Boolean(activeLoad);
       status.append(document.createTextNode(" "), retry);
@@ -1168,7 +1175,8 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       timeline = nextTimeline;
     } catch (error) {
       if (activeLoad !== controller || controller.signal.aborted) return;
-      errorMessage = mode === "profile" && !groupForSlug(profileSlug) ? "Could not load the group profile." : "Could not load group posts.";
+      errorMessage = hasEmptyPostSelection() ? "" :
+        mode === "profile" && !groupForSlug(profileSlug) ? "Could not load the group profile." : "Could not load group posts.";
       recoveryRetryAt = Date.now() + recoveryCooldown;
     } finally {
       if (activeLoad === controller) {
@@ -1237,7 +1245,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       savedView = nextSaved;
     } catch (error) {
       if (activeLoad !== controller || controller.signal.aborted) return;
-      errorMessage = "Could not load saved posts.";
+      errorMessage = hasEmptyPostSelection() ? "" : "Could not load saved posts.";
       recoveryRetryAt = Date.now() + recoveryCooldown;
     } finally {
       if (activeLoad === controller) {
@@ -1250,7 +1258,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
   function sync(force = false, preservePages = false, retryCatalog = false) {
     syncSelections();
     const isSaved = route.view === "saved";
-    const emptySelection = isSaved ? !saved.size : route.view === "following" && !following.size;
+    const emptySelection = hasEmptyPostSelection();
     if (force) {
       retryImages(root, true);
       if (!isSaved) savedView.loadedAt = 0;

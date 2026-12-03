@@ -16,11 +16,12 @@
         if (!location.href.includes('#') || location.hash === '#info' ||
             document.body.classList.contains('modal-open')) return;
 
-        let anchor = location.hash.slice(1);
+        const anchor = location.hash.slice(1);
         if (anchor) {
             if (hasPageAnchor(anchor)) return;
-            try { anchor = decodeURIComponent(anchor); } catch {}
-            if (anchor.toLowerCase() === 'top' || hasPageAnchor(anchor)) return;
+            let decoded = anchor;
+            try { decoded = decodeURIComponent(anchor); } catch {}
+            if (decoded.toLowerCase() === 'top' || (decoded !== anchor && hasPageAnchor(decoded))) return;
         }
 
         history.replaceState(history.state, '', location.pathname + location.search);
