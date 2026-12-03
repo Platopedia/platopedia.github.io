@@ -1,0 +1,7 @@
+<script>
+    if (location.hostname === 'platopedia.com.') {
+        const url = new URL(location.href);
+        url.hostname = 'platopedia.com';
+        location.replace(url.href);
+    }
+</script>
