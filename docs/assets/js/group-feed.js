@@ -625,6 +625,13 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     node.dataset.state = loading ? "loading" : "ready";
   }
 
+  function keepCatalogRetry(status, failed, loading) {
+    const retry = status.querySelector("button");
+    if (!retry || !(failed || loading)) return false;
+    retry.disabled = loading;
+    return true;
+  }
+
   function renderDiscovery() {
     if (!isFeed) return;
     if (sidebarActive && !catalogCurrent() && !catalogLoad && !catalogError) ensureCatalog();
@@ -678,12 +685,8 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     }
     reconcileRows(list, entries);
     const sidebarStatus = find("sidebar-status");
-    const retry = sidebarStatus.querySelector('[data-gf-action="sidebar-groups"]');
-    if (!complete && retry && (catalogError || catalogLoad)) {
-      retry.disabled = Boolean(catalogLoad);
-      return;
-    }
     const failed = !complete && catalogError;
+    if (keepCatalogRetry(sidebarStatus, failed, !complete && Boolean(catalogLoad))) return;
     const message = failed ? "Could not load groups. " : complete && !sidebarGroups.length ? "No groups in this view." : "";
     setStatus(sidebarStatus, message);
     if (failed) sidebarStatus.append(action("sidebar-groups", "Retry"));
@@ -725,6 +728,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       if (grid.children[index] !== entry.card) grid.insertBefore(entry.card, grid.children[index] || null);
     });
     const directoryStatus = find("directory-status");
+    if (keepCatalogRetry(directoryStatus, catalogError, Boolean(catalogLoad))) return;
     const message = catalogError ? "Could not load the directory. " : !catalogCurrent() ? "Loading groups…" :
       available.length ? "" : "No groups match this search.";
     setStatus(directoryStatus, message, Boolean(catalogLoad));
@@ -947,7 +951,10 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
       if (catalogLoad === load && !data.missing) superseded = !ingest(data, true);
       return data;
     }).catch(error => {
-      if (catalogLoad === load && requestId >= catalogRequestId) catalogError = true;
+      if (catalogLoad === load && requestId >= catalogRequestId) {
+        catalogError = true;
+        if (route.view === "directory") recoveryRetryAt = Date.now() + recoveryCooldown;
+      }
       throw error;
     }).finally(() => {
       if (catalogLoad !== load) return;
@@ -1825,7 +1832,7 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
         if (retryCatalog) sidebarActive = true;
         sync(true, false, retryCatalog);
         const refresh = find("refresh");
-        if (refresh && (!retryCatalog || activeLoad)) {
+        if (refresh) {
           clearTimeout(refreshSpinTimeout);
           refresh.dataset.spinning = "true";
           refreshSpinTimeout = setTimeout(() => refresh.removeAttribute("data-spinning"), 800);
