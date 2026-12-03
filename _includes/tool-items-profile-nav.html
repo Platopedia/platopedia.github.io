@@ -8,14 +8,16 @@
 </ul>
 <script>
 (() => {
-    function cleanEmptyHash() {
-        if (!location.hash && location.href.endsWith('#') && !document.body.classList.contains('modal-open')) {
+    function cleanUnusedHash() {
+        const emptyHash = !location.hash && location.href.endsWith('#');
+        const oldUpdateHash = '{{ include.active }}' === 'profilebuilder' && location.hash === '#update';
+        if ((emptyHash || oldUpdateHash) && !document.body.classList.contains('modal-open')) {
             history.replaceState(history.state, '', location.pathname + location.search);
         }
     }
 
-    cleanEmptyHash();
-    window.addEventListener('hashchange', cleanEmptyHash);
+    cleanUnusedHash();
+    window.addEventListener('hashchange', cleanUnusedHash);
 
     let previousLink, previousClick;
     document.getElementById('tool-page-nav').addEventListener('click', event => {
