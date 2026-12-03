@@ -678,6 +678,11 @@ import { renderPostMarkdown, renderPostTitle } from "./group-feed-markdown.js?v=
     }
     reconcileRows(list, entries);
     const sidebarStatus = find("sidebar-status");
+    const retry = sidebarStatus.querySelector('[data-gf-action="sidebar-groups"]');
+    if (!complete && retry && (catalogError || catalogLoad)) {
+      retry.disabled = Boolean(catalogLoad);
+      return;
+    }
     const failed = !complete && catalogError;
     const message = failed ? "Could not load groups. " : complete && !sidebarGroups.length ? "No groups in this view." : "";
     setStatus(sidebarStatus, message);
