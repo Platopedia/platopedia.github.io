@@ -535,7 +535,28 @@ function Tool_Items_query ( datatable )
         var id = query.id;
         var row = Object.prototype.hasOwnProperty.call( items, id ) && datatable.row( '#id-' + id );
         if ( ! row || ! row.any( ) ) _util_popup_notice( 'Invalid item id' );
-        else Tool_Items_popup( datatable, row );
+        else
+        {
+            var source = new URL( window.location.href );
+            var remaining = source.search.slice( 1 ).split( '&' )
+                .filter( pair => _util_query( '?' + pair ).id === undefined ).join( '&' );
+
+            function clear_item_link ( )
+            {
+                var url = new URL( window.location.href );
+                if ( url.pathname !== source.pathname || url.search !== source.search ) return;
+                url.search = remaining ? '?' + remaining : '';
+                window.history.replaceState( window.history.state, '', url );
+            }
+
+            $( '#popup-item' ).one( 'hidden.bs.modal', function ( )
+            {
+                if ( window.history.state === this.id )
+                    window.addEventListener( 'popstate', clear_item_link, { once : true } );
+                clear_item_link( );
+            } );
+            Tool_Items_popup( datatable, row );
+        }
         return;
     }
     
