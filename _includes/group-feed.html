@@ -1,7 +1,16 @@
-{% if include.mode == 'embed' %}<link rel="stylesheet" href="/docs/assets/css/group-feed.css?v=20261124.10">{% endif %}
+{% if include.mode == 'embed' %}<link rel="stylesheet" href="/docs/assets/css/group-feed.css?v=20261223.7">{% endif %}
 <section class="group-feed" data-group-feed data-mode="{{ include.mode }}" data-group="{{ include.group }}"
   data-api="https://groups.platopedia.xyz/api/feed"{% if include.mode == 'embed' %} hidden{% endif %}>
   {% if include.mode == 'feed' %}
+  <a class="gf-bots-promo" href="/groups/bots/" data-group-bots-banner aria-label="Explore Group Bots for 1,000 Pips per six months">
+    <div class="gf-bots-promo-copy">
+      <strong>Group Bots for Plato</strong>
+      <span>Game nights, tournaments and tools for your group.</span>
+      <span class="gf-bots-promo-cta">1,000 Pips · 6 months <span aria-hidden="true">↗</span></span>
+    </div>
+    <span class="gf-bots-promo-art" aria-hidden="true"><img src="/groups/bots/assets/game-night.jpg" alt="" width="1120" height="1120" loading="eager"></span>
+  </a>
+
   <header class="gf-hero" data-gf-hero>
     <div class="gf-hero-copy">
       <p class="gf-kicker"><img src="/docs/assets/images/groups/plato-community.png" alt="" width="31" height="31"> Plato: Community</p>

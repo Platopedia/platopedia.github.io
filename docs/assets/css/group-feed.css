@@ -8,6 +8,8 @@
   --groups-bg: #f1f6fc;
   --groups-surface: #fff;
   --groups-hover: #edf2f7;
+  --interaction-spring: cubic-bezier(.2, .8, .32, 1.22);
+  --interaction-duration: 240ms;
   margin: 0;
   color: var(--groups-ink);
   background: var(--groups-bg);
@@ -272,6 +274,8 @@
   --gf-profile-wash: #e3f2ff;
   --gf-shadow: 0 2px 4px #173b6510, 0 12px 24px #173b6507;
   --gf-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --interaction-spring: cubic-bezier(.2, .8, .32, 1.22);
+  --interaction-duration: 240ms;
   color: var(--gf-ink);
   font: 400 1rem/1.55 var(--gf-display);
   text-align: left;
@@ -376,7 +380,7 @@
   cursor: pointer;
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .gf-button:hover, .group-feed a.gf-button:hover { background: var(--gf-neutral-hover); border-color: var(--gf-rule); }
 }
 @media (hover: none) {
@@ -468,7 +472,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .gf-regions button:hover, .group-feed .gf-filter-clear:hover { color: var(--gf-ink); border-color: var(--gf-link); }
 }
 @media (hover: none) {
@@ -966,7 +970,7 @@ body:not([data-theme="light"]) .group-feed[data-mode="embed"] {
 }
 
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .groups-site-nav a:hover, .groups-site-mobile a:hover { color: var(--groups-header-text); background: var(--groups-hover); }
   .groups-theme-toggle:hover, .groups-site-mobile > summary:hover { background: var(--groups-hover); }
   .groups-site-footer .groups-apply-cta:hover { border-color: color-mix(in srgb, var(--groups-link) 36%, var(--groups-rule)); }
@@ -1078,3 +1082,61 @@ body:not([data-theme="light"]) .group-feed[data-mode="embed"] {
 .group-feed .post-markdown h5.md-heading{font-size:1em}
 .group-feed .md-emoji{display:inline-block;width:1.35em;height:1.35em;max-width:none;object-fit:contain;vertical-align:-.25em}
 .group-feed .md-spoiler[aria-expanded="false"] .md-emoji{visibility:hidden}
+
+/* Platopedia Group Bots discovery banner */
+.gf-bots-promo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.75rem, 2vw, 1.5rem);
+  padding: clamp(.85rem, 1.65vw, 1.2rem);
+  margin: 0 0 24px;
+  border: 1px solid var(--gf-rule);
+  border-radius: 20px;
+  background: var(--gf-surface);
+  color: var(--gf-ink);
+  text-decoration: none;
+  box-shadow: var(--gf-shadow);
+}
+.gf-bots-promo:focus-visible { outline: 3px solid #669cf4; outline-offset: 3px; }
+.gf-bots-promo-copy { display: grid; min-width: 0; gap: .28rem; padding-inline-start: clamp(.1rem, 1vw, .7rem); }
+.gf-bots-promo-copy > strong { font-size: clamp(1.15rem, 2.7vw, 1.6rem); line-height: 1.2; font-weight: 800; letter-spacing: -.035em; }
+.gf-bots-promo-copy > span { color: var(--gf-muted); font-size: .9rem; line-height: 1.5; }
+.gf-bots-promo-copy .gf-bots-promo-cta { display: inline-flex; align-items: center; gap: .38rem; margin-top: .25rem; color: var(--gf-link); font-weight: 800; }
+.gf-bots-promo-art { display: block; width: clamp(98px, 13vw, 126px); aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: #1155ce; }
+.gf-bots-promo-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 650px) {
+  .gf-bots-promo { margin-bottom: 16px; border-radius: 18px; }
+  .gf-bots-promo-copy > span { font-size: .84rem; }
+  .gf-bots-promo-copy .gf-bots-promo-cta { margin-top: .18rem; }
+  .gf-bots-promo-art { border-radius: 12px; }
+}
+@media (max-width: 360px) { .gf-bots-promo-art { width: 82px; } }
+
+/* The same quick press and soft spring used in Group Bots checkout. */
+.groups-page :is(button, .groups-brand, .groups-site-nav a, .groups-site-mobile > summary, .groups-site-mobile nav a, .groups-apply-cta),
+.group-feed :is(button, a.gf-button, .gf-back, .gf-profile-open, .gf-search-result, .gf-bots-promo) {
+  transition: transform var(--interaction-duration) var(--interaction-spring), background-color 170ms ease, border-color 170ms ease, color 170ms ease, box-shadow 200ms ease;
+}
+.group-feed .gf-bots-promo-art img,
+.group-feed .gf-bots-promo-cta > span { transition: transform var(--interaction-duration) var(--interaction-spring); }
+
+@media (hover: hover) and (pointer: fine) {
+  .groups-page :where(button, .groups-brand, .groups-site-nav a, .groups-site-mobile > summary, .groups-site-mobile nav a, .groups-apply-cta):hover:not(:disabled, [aria-disabled="true"]),
+  .group-feed :where(button, a.gf-button, .gf-back, .gf-profile-open, .gf-search-result):hover:not(:disabled, [aria-disabled="true"]) { transform: translateY(-1px); }
+  .group-feed .gf-button:hover:not(:disabled, [aria-disabled="true"]) { transform: translateY(-2px); }
+  .group-feed .gf-bots-promo:hover { transform: translateY(-2px); border-color: var(--gf-highlight); box-shadow: 0 8px 24px #1642961e; }
+  .group-feed .gf-bots-promo:hover .gf-bots-promo-art img { transform: scale(1.045); }
+  .group-feed .gf-bots-promo:hover .gf-bots-promo-cta { text-decoration: underline; text-underline-offset: .23em; }
+  .group-feed .gf-bots-promo:hover .gf-bots-promo-cta > span { transform: translate(2px, -2px); }
+}
+.groups-page :where(button, .groups-brand, .groups-site-nav a, .groups-site-mobile > summary, .groups-site-mobile nav a, .groups-apply-cta):active:not(:disabled, [aria-disabled="true"]),
+.group-feed :where(button, a.gf-button, .gf-back, .gf-profile-open, .gf-search-result):active:not(:disabled, [aria-disabled="true"]) { transform: scale(.965); transition-duration: 85ms; }
+.group-feed .gf-button:active:not(:disabled, [aria-disabled="true"]) { transform: translateY(1px) scale(.975); transition-duration: 85ms; }
+.group-feed .gf-bots-promo:active { transform: scale(.985); border-color: var(--gf-highlight); background: var(--gf-surface-up); transition-duration: 85ms; }
+.group-feed .gf-bots-promo:active .gf-bots-promo-art img { transform: scale(.98); transition-duration: 85ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .groups-page :is(button, .groups-brand, .groups-site-nav a, .groups-site-mobile > summary, .groups-site-mobile nav a, .groups-apply-cta),
+  .group-feed :is(button, a.gf-button, .gf-back, .gf-profile-open, .gf-search-result, .gf-bots-promo, .gf-bots-promo-art img, .gf-bots-promo-cta > span) { transform: none !important; transition: none !important; }
+}
