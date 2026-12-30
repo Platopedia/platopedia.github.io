@@ -1,14 +1,16 @@
-{% if include.mode == 'embed' %}<link rel="stylesheet" href="/docs/assets/css/group-feed.css?v=20261223.7">{% endif %}
+{% if include.mode == 'embed' %}<link rel="stylesheet" href="/docs/assets/css/group-feed.css?v=20261230.1">{% endif %}
 <section class="group-feed" data-group-feed data-mode="{{ include.mode }}" data-group="{{ include.group }}"
   data-api="https://groups.platopedia.xyz/api/feed"{% if include.mode == 'embed' %} hidden{% endif %}>
   {% if include.mode == 'feed' %}
-  <a class="gf-bots-promo" href="/groups/bots/" data-group-bots-banner aria-label="Explore Group Bots for 1,000 Pips per six months">
+  <a class="gf-bots-promo" href="/groups/bots/">
     <div class="gf-bots-promo-copy">
-      <strong>Group Bots for Plato</strong>
-      <span>Game nights, tournaments and tools for your group.</span>
-      <span class="gf-bots-promo-cta">1,000 Pips · 6 months <span aria-hidden="true">↗</span></span>
+      <strong>Platopedia Bot Services</strong>
+      <span>Moderate your Plato group, run games and tournaments, and share a public leaderboard.</span>
     </div>
-    <span class="gf-bots-promo-art" aria-hidden="true"><img src="/groups/bots/assets/game-night.jpg" alt="" width="1120" height="1120" loading="eager"></span>
+    <div class="gf-bots-promo-action">
+      <span class="gf-bots-promo-price"><strong>1,000 Pips</strong> for six months</span>
+      <span class="gf-bots-promo-cta">Start an order <span aria-hidden="true">→</span></span>
+    </div>
   </a>
 
   <header class="gf-hero" data-gf-hero>
