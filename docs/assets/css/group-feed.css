@@ -131,6 +131,10 @@
   font-weight: 750;
 }
 .groups-site-mobile summary::-webkit-details-marker { display: none; }
+.groups-site-mobile[open] > summary .gf-icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .groups-site-mobile > summary .gf-icon { transition: transform .3s ease; }
+}
 .groups-site-mobile nav {
   position: absolute;
   z-index: 3;
